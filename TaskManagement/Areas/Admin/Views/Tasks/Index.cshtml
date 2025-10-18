@@ -1,0 +1,324 @@
+﻿@using System.Text.RegularExpressions
+@model IEnumerable<TaskManagement.Data.Tasks>
+
+@{
+    ViewBag.Title = "لیست تسک‌ها";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@functions{
+    // نگاشت وضعیت خام به فارسی + کلاس نمایشی
+    public Tuple<string, string> MapStatus(object raw)
+    {
+        var s = (raw ?? "").ToString().Trim();
+
+        // نرمال‌سازی: حذف فاصله/زیرخط/خط‌تیره و حروف کوچک
+        var n = Regex.Replace(s, @"[\s_\-]+", "").ToLowerInvariant();
+
+        // پیش‌فرض
+        string fa = s;
+        string cls = "badge-open";
+
+        // باز / جدید
+        if (string.IsNullOrWhiteSpace(s) || n == "open" || n == "new" || s == "باز")
+        { fa = "باز"; cls = "badge-open"; }
+
+        // در حال انجام
+        else if (n == "inprogress" || n == "progress" || n == "doing" || s == "درحال انجام" || s == "در حال انجام")
+        { fa = "درحال انجام"; cls = "badge-progress"; }
+
+        // در انتظار تأیید (پوشش PendingReview و معادل‌ها)
+        else if (n == "pendingreview" || n == "awaitingreview" || n == "review" || n == "qa" || s == "در انتظار تایید" || s == "در انتظار تأیید")
+        { fa = "در انتظار تأیید"; cls = "badge-review"; }
+
+        // انجام‌شده / بسته
+        else if (n == "done" || n == "closed" || n == "resolved" || n == "finished" || n == "complete" || n == "completed"
+                 || s == "بسته" || s == "انجام‌شده" || s == "انجام شده")
+        { fa = "انجام‌شده"; cls = "badge-done"; }
+
+        return Tuple.Create(fa, cls);
+    }
+}
+
+<style>
+    /* --- صفحه RTL و تایپوگرافی --- */
+    .tm-wrap {
+        direction: rtl;
+        text-align: right
+    }
+
+    /* دکمه‌ها */
+    .btn-lift {
+        transition: transform .08s ease
+    }
+
+        .btn-lift:hover {
+            transform: translateY(-1px)
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg,#0d6efd,#5a8dff);
+        border: 0
+    }
+
+    /* جدول */
+    .table td, .table th {
+        vertical-align: middle !important
+    }
+
+    .thead-light th {
+        background: #f7f9fc
+    }
+
+    /* توضیح کوتاه */
+    .task-desc {
+        max-width: 280px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #6c757d
+    }
+
+    /* چیپ‌ها */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .25rem .55rem;
+        border-radius: 999px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        line-height: 1;
+        white-space: nowrap
+    }
+
+        .chip i {
+            opacity: .9
+        }
+
+    .chip-code {
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        color: #3730a3;
+        font-family: ui-monospace,Menlo,Consolas,monospace
+    }
+
+    .chip-time {
+        background: #ecfeff;
+        border-color: #a5f3fc;
+        color: #0f766e;
+        font-family: ui-monospace,Menlo,Consolas,monospace
+    }
+
+    /* اندازه ستون‌ها */
+    th.col-code, td.col-code {
+        width: 120px
+    }
+
+    th.col-time, td.col-time {
+        text-align: center;
+        width: 140px
+    }
+
+    th.col-actions, td.col-actions {
+        width: 120px;
+        white-space: nowrap
+    }
+
+    /* وضعیت */
+    .badge-status {
+        padding: .35rem .55rem;
+        border-radius: .6rem;
+        font-size: .85rem;
+        font-weight: 700
+    }
+
+    .badge-open {
+        background: #e7f5ff;
+        color: #1c7ed6
+    }
+
+    .badge-progress {
+        background: #fff4e6;
+        color: #d9480f
+    }
+
+    .badge-review {
+        background: #fff9db;
+        color: #e67700
+    }
+
+    .badge-done {
+        background: #e6fcf5;
+        color: #099268
+    }
+
+    /* نوار پیشرفت */
+    .progress {
+        height: .8rem;
+        background: #edf2f7
+    }
+</style>
+
+<div class="card card-outline card-primary tm-wrap">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">لیست تسک‌ها</h3>
+        @Html.ActionLink("تسک جدید", "Create", "Tasks", new { area = "Admin" }, new { @class = "btn btn-sm btn-primary btn-lift" })
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-4 text-muted">هنوز تسکی ثبت نشده است.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th style="width:220px">عنوان</th>
+                            <th>توضیحات</th>
+                            <th class="col-code">کُد</th>
+                            <th class="col-time">حداکثر زمان</th>
+                            <th style="width:140px">وضعیت</th>
+                            <th style="width:120px">تاریخ ایجاد</th>
+                            <th style="width:160px">پروژه</th>
+                            <th style="width:160px">مسئول</th>
+                            <th style="width:180px">پیشرفت</th>
+                            <th style="width:120px">جمع ساعت‌ها</th>
+                            <th style="width:110px">ستارهٔ منفی</th>
+                            <th class="col-actions text-center">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var map = MapStatus(item.Status);
+                            var faStatus = map.Item1;
+                            var statusClass = map.Item2;
+
+                            var progressClass = item.Progress < 20 ? "bg-secondary"
+                                               : item.Progress < 50 ? "bg-info" : "bg-success";
+
+                            var total = TimeSpan.FromHours(item.TotalWorkedHours);
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="far fa-clipboard mr-2 text-muted"></i>
+                                        <span class="font-weight-600">@item.Title</span>
+                                    </div>
+                                </td>
+
+                                <td><span class="task-desc" title="@item.Description">@item.Description</span></td>
+
+                                <td class="col-code">
+                                    <span class="chip chip-code" title="کُد تسک">
+                                        <i class="fas fa-hashtag"></i>@item.TaskCode
+                                    </span>
+                                </td>
+
+                                <td class="col-time">
+                                    <span class="chip chip-time" title="حداکثر زمان مجاز">
+                                        <i class="far fa-clock"></i>@item.TimeLimitHours<span style="font-weight:600;"> ساعت</span>
+                                    </span>
+                                </td>
+
+                                <td><span class="badge-status @statusClass">@faStatus</span></td>
+
+                                <td>@item.CreatedDate.ToString("yyyy/MM/dd")</td>
+
+                                <td><i class="far fa-folder ml-1 text-muted"></i>@(item.Projects?.Name ?? "—")</td>
+
+                                <td><i class="far fa-user ml-1 text-muted"></i>@(item.Users?.FullName ?? "—")</td>
+
+                                <td style="min-width:160px">
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1" title="@($"{item.Progress}%")">
+                                            <div class="progress-bar @progressClass" role="progressbar"
+                                                 style="width:@($"{item.Progress}%")"
+                                                 aria-valuenow="@item.Progress" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <span class="ml-2 text-muted small">@item.Progress%</span>
+                                    </div>
+                                </td>
+
+                                <td><span class="font-monospace">@total.ToString(@"hh\:mm\:ss")</span></td>
+
+                                <td>
+                                    @if (item.NegativeStars > 0)
+                                    {
+                                        for (int i = 0; i < item.NegativeStars; i++)
+                                        {<i class="fas fa-star text-danger ml-1" title="ستارهٔ منفی"></i> }
+                                    }
+                                    else
+                                    { <span class="text-muted">—</span>}
+                                </td>
+
+                                <td class="col-actions text-center">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary btn-lift js-actions"
+                                            data-toggle="modal" data-target="#taskActionsModal"
+                                            data-id="@item.Id"
+                                            data-title="@item.Title"
+                                            data-details="@Url.Action("Details","Tasks", new { area="Admin", id=item.Id })"
+                                            data-edit="@Url.Action("Edit","Tasks", new { area="Admin", id=item.Id })"
+                                            data-subtasks="@Url.Action("Index","SubTasks", new { area="Admin", taskId=item.Id })"
+                                            data-logs="@Url.Action("Index","TimeLogs", new { area="Admin", taskId=item.Id })"
+                                            data-delete="@Url.Action("Delete","Tasks", new { area="Admin", id=item.Id })">
+                                        عملیات
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal: پاپ‌آپ عملیات (یک‌بار در صفحه) -->
+<div class="modal fade" id="taskActionsModal" tabindex="-1" role="dialog" aria-labelledby="taskActionsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="direction:rtl;text-align:right">
+            <div class="modal-header">
+                <h5 class="modal-title" id="taskActionsLabel">عملیات تسک</h5>
+                <button type="button" class="close ml-0" data-dismiss="modal" aria-label="بستن">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><a id="actDetails" class="d-block">جزئیات</a></li>
+                    <li class="list-group-item"><a id="actEdit" class="d-block">ویرایش</a></li>
+                    <li class="list-group-item"><a id="actSubTasks" class="d-block">زیرتسک‌ها</a></li>
+                    <li class="list-group-item"><a id="actLogs" class="d-block">گزارش زمان</a></li>
+                </ul>
+            </div>
+
+            <div class="modal-footer d-flex justify-content-between">
+                <small class="text-muted mr-2" id="taskTitleHint"></small>
+                <a id="actDelete" class="btn btn-outline-danger" onclick="return confirm('آیا از حذف این تسک مطمئن هستید؟');">حذف</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        $(function () {
+            $('.js-actions').on('click', function () {
+                var $btn = $(this);
+                $('#taskTitleHint').text($btn.data('title') ? ('«' + $btn.data('title') + '»') : '');
+                $('#actDetails').attr('href', $btn.data('details'));
+                $('#actEdit').attr('href', $btn.data('edit'));
+                $('#actSubTasks').attr('href', $btn.data('subtasks'));
+                $('#actLogs').attr('href', $btn.data('logs'));
+                $('#actDelete').attr('href', $btn.data('delete'));
+            });
+        });
+    </script>
+}

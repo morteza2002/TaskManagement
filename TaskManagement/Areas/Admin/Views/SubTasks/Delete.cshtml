@@ -1,0 +1,42 @@
+﻿@model TaskManagement.Data.SubTasks
+
+@{
+    ViewBag.Title = "حذف زیرتسک";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+
+    // عنوان تسک والد را امن و ساده استخراج می‌کنیم
+    string taskTitle = "-";
+    if (Model != null && Model.Tasks != null && !string.IsNullOrEmpty(Model.Tasks.Title))
+    {
+        taskTitle = Model.Tasks.Title;
+    }
+}
+
+<h2 class="text-danger">🗑 حذف زیرتسک</h2>
+<h4>آیا مطمئن هستید که می‌خواهید این زیرتسک را حذف کنید؟</h4>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">عنوان</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">وضعیت</dt>
+    <dd class="col-sm-9">@(Model.IsCompleted ? "✅ انجام شده" : "⏳ در حال انجام")</dd>
+
+    <dt class="col-sm-3">تسک مربوطه</dt>
+    <dd class="col-sm-9">@taskTitle</dd>
+</dl>
+
+@using (Html.BeginForm("Delete", "SubTasks", FormMethod.Post, new { area = "Admin" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    @Html.HiddenFor(m => m.TaskId)
+
+    <div class="form-group mt-3">
+        <input type="submit" value="بله، حذف شود" class="btn btn-danger" />
+        @* اگر Bootstrap 4 دارید از ml-2 به‌جای ms-2 استفاده کنید *@
+        @Html.ActionLink("↩ انصراف", "Index", "SubTasks", new { area = "Admin", taskId = Model.TaskId }, new { @class = "btn btn-secondary ml-2" })
+    </div>
+}

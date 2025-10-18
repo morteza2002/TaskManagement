@@ -1,0 +1,190 @@
+﻿@{
+    ViewBag.Title = "درباره ما";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .about-wrap{
+        --bg:#f8fafc; --card:#fff; --muted:#475569; --title:#0f172a;
+        --ring:#e5e7eb; --brand:#2563eb; --brand2:#5b8dff;
+        --shadow:0 12px 28px rgba(15,23,42,.06);
+    }
+    /* کانتینر باریک برای سکشن‌های داخلی */
+    .about-container{max-width:100%;margin:0 auto;padding:0 16px}
+    .section{margin:38px 0}
+
+    /* ======= HERO: فول‌ویدث ======= */
+    .about-hero{
+        width:100%;
+        background:
+            radial-gradient(1200px 400px at 70% -10%, rgba(37,99,235,.08), transparent 70%),
+            linear-gradient(135deg,#ffffff,#f3f6ff);
+        border-top:1px solid var(--ring);
+        border-bottom:1px solid var(--ring);
+        padding:64px 0px;          /* فضای کافی */
+        text-align:center;
+        box-shadow:var(--shadow);
+        margin:0 0 0px 0;          /* فاصله با سکشن بعدی */
+    }
+    .about-hero .inner{max-width:1060px;margin:0 auto;}
+    .about-hero h1{font-size:2rem;font-weight:800;color:var(--title);margin:0 0 10px}
+    .about-hero p{color:var(--muted);font-size:1.05rem;margin:0 0 18px}
+    .about-hero .btn{border-radius:10px;font-weight:700}
+    .about-hero .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0}
+
+    /* کارت‌های سه‌گانه */
+    .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .card-soft{background:var(--card);border:1px solid var(--ring);border-radius:14px;padding:18px;box-shadow:0 8px 22px rgba(15,23,42,.05)}
+    .card-soft h3{font-weight:800;font-size:1.05rem;color:#0f172a;margin-bottom:6px}
+    .card-soft p{color:#475569;margin:0}
+
+    /* تایم‌لاین ساده */
+    .timeline{position:relative;padding:8px 0}
+    .timeline::before{content:"";position:absolute;inset:0 auto 0 50%;width:2px;background:#e2e8f0;transform:translateX(-50%)}
+    .t-item{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0;align-items:center}
+    .t-item .box{background:#fff;border:1px solid var(--ring);border-radius:12px;padding:14px;box-shadow:0 6px 16px rgba(15,23,42,.04)}
+    .t-item .year{background:#eef2ff;color:#1e3a8a;border-radius:999px;padding:.25rem .6rem;font-weight:700;display:inline-block;margin-bottom:6px}
+    @@media (max-width: 768px){ .timeline::before{left:1rem} .t-item{grid-template-columns:1fr} }
+
+    /* ارزش‌ها */
+    .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .value{border:1px solid var(--ring);border-radius:12px;padding:16px;background:#fff}
+    .value h4{font-weight:800;font-size:1rem;color:#0f172a;margin-bottom:6px}
+    .value p{color:#475569;margin:0}
+
+    /* FAQ */
+    .faq .card{border:1px solid var(--ring);border-radius:12px;overflow:hidden}
+    .faq .card-header{background:#f7f9fc}
+    .faq .btn-link{font-weight:700;color:#0f172a;text-decoration:none}
+    .faq .btn-link:focus{box-shadow:none}
+
+    /* CTA پایانی */
+    .cta{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:16px;padding:26px 18px;text-align:center;box-shadow:0 16px 36px rgba(37,99,235,.22)}
+    .cta .btn{border-radius:10px;font-weight:700}
+</style>
+
+<div class="about-wrap container">
+    <!-- HERO تمام‌عرض -->
+    <div class="about-hero container">
+        <div class="inner">
+            <h1>درباره «بامداد عصر پردازش»</h1>
+            <p>ما یک تیم کوچک اما جدی هستیم که با تمرکز بر سادگی، سرعت و دقت، ابزارهای مدیریت پروژه و زمان‌سنجی را برای تیم‌های فارسی‌زبان می‌سازیم.</p>
+            @Html.ActionLink("بازگشت به خانه", "Index", "Home", null, new { @class = "btn btn-light btn-lg ml-2" })
+            @Html.ActionLink("تماس با ما", "Contact", "Home", null, new { @class = "btn btn-primary btn-lg" })
+        </div>
+    </div>
+
+    <!-- کارت‌های ماموریت/چرا ما/آنچه می‌سازیم -->
+    <div class="about-container section">
+        <div class="info-grid">
+            <div class="card-soft">
+                <h3>🎯 مأموریت ما</h3>
+                <p>افزایش بهره‌وری تیم‌ها با فراهم‌کردن تجربه‌ای یکپارچه برای برنامه‌ریزی، اجرا و گزارش‌گیری.</p>
+            </div>
+            <div class="card-soft">
+                <h3>🚀 چرا ما؟</h3>
+                <p>رابط فارسی و RTL، گزارش‌های دقیق، و تمرکز روی تایم‌لاگ و تحویل به‌موقع.</p>
+            </div>
+            <div class="card-soft">
+                <h3>🧩 آنچه می‌سازیم</h3>
+                <p>مدیریت پروژه، تسک و زیرتسک، ثبت زمان، داشبوردها، و خروجی HTML/PDF برای گزارش رسمی.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- تایم‌لاین -->
+    <div class="about-container section">
+        <h2 class="h5 mb-3" style="font-weight:800;color:#0f172a">مسیر رشد ما</h2>
+        <div class="timeline">
+            <div class="t-item">
+                <div class="box">
+                    <span class="year">1403</span>
+                    <div class="font-weight-bold mb-1">نسخهٔ اولیه تسک‌منیجر</div>
+                    <div class="text-muted">اولین استقرار داخلی با ثبت زمان و گزارش ساده.</div>
+                </div>
+                <div></div>
+            </div>
+            <div class="t-item">
+                <div></div>
+                <div class="box">
+                    <span class="year">1404</span>
+                    <div class="font-weight-bold mb-1">داشبوردها و PDF</div>
+                    <div class="text-muted">گزارش پروژه‌ها با قالب چاپ‌پسند و داشبورد RTL.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ارزش‌ها -->
+    <div class="about-container section">
+        <h2 class="h5 mb-3" style="font-weight:800;color:#0f172a">ارزش‌های ما</h2>
+        <div class="values">
+            <div class="value"><h4>سادگی</h4><p>کمترین کلیک، بیشترین کار.</p></div>
+            <div class="value"><h4>دقت</h4><p>گزارش‌های شفاف و قابل اتکا.</p></div>
+            <div class="value"><h4>محلی‌سازی</h4><p>تجربهٔ فارسیِ تمیز، راست‌به‌چپ کامل.</p></div>
+            <div class="value"><h4>امنیت</h4><p>نقش‌ها و دسترسی‌های ریزدانه.</p></div>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="about-container section faq">
+        <h2 class="h5 mb-3" style="font-weight:800;color:#0f172a">سؤالات رایج</h2>
+        <div id="faqAcc" class="accordion">
+            <div class="card mb-2">
+                <div class="card-header p-2" id="q1">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link" data-toggle="collapse" data-target="#a1" aria-expanded="true" aria-controls="a1">
+                            آیا می‌توان گزارش‌ها را PDF گرفت؟
+                        </button>
+                    </h5>
+                </div>
+                <div id="a1" class="collapse show" aria-labelledby="q1" data-parent="#faqAcc">
+                    <div class="card-body">
+                        بله؛ گزارش پروژه، تسک‌ها و تایم‌لاگ‌ها با قالب چاپی و PDF پشتیبانی می‌شود.
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-2">
+                <div class="card-header p-2" id="q2">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link collapsed" data-toggle="collapse" data-target="#a2" aria-expanded="false" aria-controls="a2">
+                            RTL و فونت فارسی چطور؟
+                        </button>
+                    </h5>
+                </div>
+                <div id="a2" class="collapse" aria-labelledby="q2" data-parent="#faqAcc">
+                    <div class="card-body">
+                        کل رابط راست‌به‌چپ است و از فونت‌های فارسی مناسب استفاده می‌کند.
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-2">
+                <div class="card-header p-2" id="q3">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link collapsed" data-toggle="collapse" data-target="#a3" aria-expanded="false" aria-controls="a3">
+                            برنامهٔ انتشار قابلیت‌های بعدی چیست؟
+                        </button>
+                    </h5>
+                </div>
+                <div id="a3" class="collapse" aria-labelledby="q3" data-parent="#faqAcc">
+                    <div class="card-body">
+                        تمرکز روی داشبوردهای پیشرفته، اعلان‌ها، و اتوماسیون تایم‌لاگ‌هاست.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="about-container section">
+        <div class="cta">
+            <h3 class="mb-2" style="font-weight:800">آماده‌اید شروع کنیم؟</h3>
+            <p class="mb-3">همین حالا وارد شوید و اولین پروژه‌تان را بسازید.</p>
+            @Html.ActionLink("ورود به حساب", "Login", "Account", new { area = "" }, new { @class = "btn btn-light btn-lg" })
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <!-- Bootstrap collapse از Layout لود می‌شود -->
+}

@@ -1,0 +1,67 @@
+﻿@model TaskManagement.Data.Projects
+
+@{
+    ViewBag.Title = "جزئیات پروژه";
+    Layout = "~/Areas/TechnicalManager/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .tm-rtl {
+        direction: rtl;
+        text-align: right
+    }
+
+    .tm-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        margin-bottom: 20px
+    }
+
+        .tm-card .tm-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .tm-card .tm-body {
+            padding: 18px 20px
+        }
+
+    .tm-dl dt {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: .25rem
+    }
+
+    .tm-dl dd {
+        margin-bottom: 1rem
+    }
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <h4 class="m-0">📂 جزئیات پروژه</h4>
+            @Html.ActionLink("↩ بازگشت", "Index", null, new { @class = "btn btn-outline-secondary btn-sm" })
+        </div>
+        <div class="tm-body">
+            <dl class="tm-dl">
+                <dt>عنوان پروژه</dt>
+                <dd>@Model.Name</dd>
+
+                <dt>توضیحات</dt>
+                <dd>@Model.Description</dd>
+
+                <dt>تاریخ ایجاد</dt>
+                <dd>@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</dd>
+
+                <dt>ایجادکننده</dt>
+                <dd>@Model.CreatedByUser.FullName</dd>
+            </dl>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,147 @@
+﻿@model TaskManagement.Data.Tasks
+@{
+    ViewBag.Title = "ویرایش تسک";
+    Layout = "~/Areas/TechnicalManager/Views/Shared/_Layout.cshtml";
+
+    var projectName = Model?.Projects?.Name ?? "—";
+    var assignee = Model?.Users?.FullName ?? "—";
+    var status = (Model?.Status ?? "Open").Trim();
+
+    // برای ورودی زمان (HH:mm): چون TimeLimitHours غیرنالیبل است، .Value نداریم
+    string timeLimitText = "";
+    if (Model != null)
+    {
+        timeLimitText = (Model.TimeLimitHours == TimeSpan.Zero)
+            ? ""  // اگر 00:00 بود، ورودی را خالی نشان بده (اختیاری)
+            : Model.TimeLimitHours.ToString(@"hh\:mm");
+    }
+
+    Func<string, string> statusBadge = s =>
+    {
+        var v = (s ?? "").ToLower();
+        if (v == "done") return "bg-success";
+        if (v == "inprogress") return "bg-primary";
+        if (v == "pendingreview") return "bg-warning text-dark";
+        return "bg-secondary";
+    };
+}
+
+<style>
+    .tm-edit {
+        direction: rtl;
+        text-align: right;
+    }
+
+    .tm-meta small {
+        opacity: .9
+    }
+
+    .tm-readonly dl {
+        margin: 0
+    }
+
+    .tm-readonly dt {
+        width: 110px;
+        float: right;
+        color: #6c757d;
+    }
+
+    .tm-readonly dd {
+        margin-right: 120px;
+        margin-bottom: .5rem;
+    }
+
+    .tm-actions .btn {
+        margin-inline-start: .4rem;
+    }
+</style>
+
+<div class="tm-edit">
+    <div class="card shadow-sm">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+                <h5 class="mb-1">🛠 ویرایش تسک</h5>
+                <div class="tm-meta">
+                    <small class="text-muted">
+                        کد: <span class="fw-bold">@Model.TaskCode</span> |
+                        وضعیت فعلی: <span class="badge @statusBadge(status)">@status</span>
+                    </small>
+                </div>
+            </div>
+            <div>
+                @Html.ActionLink("↩ بازگشت", "Index", "Tasks", new { area = "TechnicalManager" }, new { @class = "btn btn-outline-secondary btn-sm" })
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (TempData["Warning"] != null)
+            {<div class="alert alert-warning">@TempData["Warning"]</div>}
+            @if (TempData["Success"] != null)
+            {<div class="alert alert-success">@TempData["Success"]</div>}
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Id)
+                @* چون مقادیر نمایش فقط‌خواندنی هستند، Hidden می‌فرستیم *@
+                @Html.HiddenFor(m => m.ProjectId)
+                @Html.HiddenFor(m => m.AssignedTo)
+                @Html.HiddenFor(m => m.Title)
+                @Html.HiddenFor(m => m.Description)
+                @Html.HiddenFor(m => m.TaskCode)
+
+                @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="tm-readonly border rounded-3 p-3 mb-3">
+                            <dl class="clearfix">
+                                <dt>پروژه</dt>
+                                <dd>@projectName</dd>
+
+                                <dt>تخصیص به</dt>
+                                <dd>@assignee</dd>
+
+                                <dt>عنوان</dt>
+                                <dd class="fw-500">@Model.Title</dd>
+
+                                <dt>توضیحات</dt>
+                                <dd>@Model.Description</dd>
+
+                                <dt>کد تسک</dt>
+                                <dd><span class="badge bg-dark">@Model.TaskCode</span></dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">زمان مجاز (HH:mm)</label>
+                            <input type="text" name="TimeLimitText"
+                                   value="@timeLimitText"
+                                   class="form-control" placeholder="مثلاً 02:30" />
+                            @Html.ValidationMessage("TimeLimitText", "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">وضعیت</label>
+                            @Html.DropDownList("Status",
+                                (SelectList)ViewBag.StatusList,
+                                "-- انتخاب وضعیت --",
+                                new { @class = "form-select" })
+                            <small class="text-muted d-block mt-1">
+                                قوانین ورک‌فلو برای PendingReview/Done در کنترلر بررسی می‌شود.
+                            </small>
+                            @Html.ValidationMessage("Status", "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tm-actions mt-2">
+                    <button type="submit" class="btn btn-primary">💾 ذخیره</button>
+                    @Html.ActionLink("انصراف", "Index", null, new { @class = "btn btn-light border" })
+                </div>
+            }
+        </div>
+    </div>
+</div>

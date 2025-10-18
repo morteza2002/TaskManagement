@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36327.8
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManagement", "TaskManagement\TaskManagement.csproj", "{494800D9-E7C4-4B64-B913-37305680EE31}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskManagement.Data", "TaskManagement.Data\TaskManagement.Data.csproj", "{0113D827-8FF9-49EE-B582-6DFC18C3B7B6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Base.dll = C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Base.dll
+		C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin45\Stimulsoft.Report.dll = C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin45\Stimulsoft.Report.dll
+		C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Report.Mvc.dll = C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Report.Mvc.dll
+		C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Report.Web.dll = C:\Program Files (x86)\Stimulsoft Reports.Ultimate 2014.3\Bin\Stimulsoft.Report.Web.dll
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{494800D9-E7C4-4B64-B913-37305680EE31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{494800D9-E7C4-4B64-B913-37305680EE31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{494800D9-E7C4-4B64-B913-37305680EE31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{494800D9-E7C4-4B64-B913-37305680EE31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0113D827-8FF9-49EE-B582-6DFC18C3B7B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0113D827-8FF9-49EE-B582-6DFC18C3B7B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0113D827-8FF9-49EE-B582-6DFC18C3B7B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0113D827-8FF9-49EE-B582-6DFC18C3B7B6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {20AC53B1-B609-4413-B874-2C74B6C58DE3}
+	EndGlobalSection
+EndGlobal

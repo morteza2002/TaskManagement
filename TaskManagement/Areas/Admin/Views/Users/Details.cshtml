@@ -1,0 +1,54 @@
+﻿@model TaskManagement.Data.Users
+@{
+    ViewBag.Title = "جزئیات کاربر";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header pt-2 pb-0">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+        <h1 class="h4 mb-0">جزئیات کاربر</h1>
+        <ol class="breadcrumb float-sm-left mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index","Dashboard", new { area="Admin"})">خانه</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index","Users", new { area="Admin"})">کاربران</a></li>
+            <li class="breadcrumb-item active">جزئیات</li>
+        </ol>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0"><i class="fas fa-user ml-1"></i> مشخصات کاربر</h3>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">نام و نام‌خانوادگی</dt>
+                    <dd class="col-sm-9">@Model.FullName</dd>
+
+                    <dt class="col-sm-3">نام‌کاربری</dt>
+                    <dd class="col-sm-9">@Model.Username</dd>
+
+                    <dt class="col-sm-3">نقش</dt>
+                    <dd class="col-sm-9">
+                        @Model.RoleEnum
+                    </dd>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.JobTitle))
+                    {
+                        <dt class="col-sm-3">عنوان شغلی</dt>
+                        <dd class="col-sm-9">@Model.JobTitle</dd>
+                    }
+                </dl>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="@Url.Action("Index","Users", new { area="Admin"})" class="btn btn-light">
+                    <i class="fas fa-arrow-left ml-1"></i> بازگشت به لیست
+                </a>
+                <a href="@Url.Action("Edit","Users", new { area="Admin", id = Model.Id})" class="btn btn-primary">
+                    <i class="fas fa-edit ml-1"></i> ویرایش
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

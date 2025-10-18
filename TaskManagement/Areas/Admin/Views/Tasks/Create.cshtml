@@ -1,0 +1,95 @@
+﻿@model TaskManagement.Data.Tasks
+@{
+    ViewBag.Title = "ایجاد تسک جدید";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    var timePrefill = ViewBag.TimeLimitText as string ?? "";
+}
+
+<div class="card card-elev">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">ایجاد تسک جدید</h3>
+        @Html.ActionLink("بازگشت به لیست", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-sm btn-secondary" })
+    </div>
+
+    <div class="card-body">
+        @using (Html.BeginForm("Create", "Tasks", new { area = "Admin" }, FormMethod.Post, new { id = "taskCreateForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ProjectId, "پروژه")
+                        @Html.DropDownList("ProjectId", (SelectList)ViewBag.ProjectId, "-- انتخاب پروژه --",
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(m => m.ProjectId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.AssignedTo, "کاربر مسئول")
+                        @Html.DropDownList("AssignedTo", (SelectList)ViewBag.AssignedTo, "-- انتخاب کاربر --",
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(m => m.AssignedTo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Title, "عنوان تسک")
+                        @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "مثلاً: طراحی صفحه پروفایل", required = "required" })
+                        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.TaskCode, "کد تسک")
+                        @Html.TextBoxFor(m => m.TaskCode, new { @class = "form-control text-left", dir = "ltr", placeholder = "#0007" })
+                        <small class="form-text text-muted">اختیاری؛ اگر خالی بگذارید خودکار ساخته می‌شود.</small>
+                        @Html.ValidationMessageFor(m => m.TaskCode, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Description, "توضیحات")
+                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3, placeholder = "توضیحات کامل تسک..." })
+                        @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="TimeLimitText">مدت زمان مجاز</label>
+                        <input id="TimeLimitText" name="TimeLimitText" value="@timePrefill"
+                               class="form-control text-left" dir="ltr"
+                               placeholder="HH:mm یا فقط دقیقه (مثلاً 90)" />
+                        <small class="text-muted">مثال‌ها: 02:30 یا 90</small>
+                        @Html.ValidationMessage("TimeLimitText", "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Status, "وضعیت")
+                        @Html.DropDownListFor(m => m.Status, (SelectList)ViewBag.StatusList, new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(m => m.Status, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary ml-2">ثبت تسک</button>
+                @Html.ActionLink("انصراف", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-secondary" })
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

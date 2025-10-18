@@ -1,0 +1,190 @@
+﻿@model TaskManagement.Data.Tasks
+
+@{
+    ViewBag.Title = "ایجاد تسک جدید";
+    Layout = "~/Areas/TechnicalManager/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- RTL و بهبود تایپوگرافی --- */
+    .tm-rtl {
+        direction: rtl;
+        text-align: right;
+    }
+
+        .tm-rtl .form-control,
+        .tm-rtl .form-select {
+            text-align: right;
+        }
+
+        .tm-rtl label {
+            font-weight: 600;
+        }
+
+        .tm-rtl .help {
+            color: #6c757d;
+            font-size: .85rem;
+            margin-top: .25rem;
+        }
+
+    .tm-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+
+        .tm-card .tm-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tm-card .tm-body {
+            padding: 18px 20px;
+        }
+
+    .tm-actions .btn {
+        margin-inline-start: .5rem;
+    }
+    /* فیکس Bootstrap 3 برای placeholder راست‌چین در select */
+    .tm-rtl .form-control::placeholder {
+        text-align: right;
+    }
+    /* فاصله بین گروه‌ها */
+    .form-group {
+        margin-bottom: 14px;
+    }
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <h4 class="m-0">➕ ایجاد تسک جدید</h4>
+            @Html.ActionLink("↩ بازگشت", "Index", "Tasks",
+              new { area = "TechnicalManager" },
+              new { @class = "btn btn-outline-secondary btn-sm" })
+        </div>
+
+        <div class="tm-body">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-horizontal">
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.ProjectId, "پروژه", htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.DropDownList(
+                                "ProjectId",
+                                (SelectList)ViewBag.ProjectId,
+                                "-- انتخاب پروژه --",
+                                new { @class = "form-control", id = "ProjectId" }
+                            )
+                            <div class="help">پروژه‌ای را که این تسک به آن تعلق دارد انتخاب کنید.</div>
+                            @Html.ValidationMessageFor(m => m.ProjectId, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.AssignedTo, "تخصیص به", htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.DropDownList(
+                                "AssignedTo",
+                                (SelectList)ViewBag.AssignedTo,
+                                "-- انتخاب کاربر --",
+                                new { @class = "form-control", id = "AssignedTo", disabled = "disabled" }
+                            )
+                            <div class="help">پس از انتخاب پروژه، اعضای همان پروژه اینجا ظاهر می‌شوند.</div>
+                            @Html.ValidationMessageFor(m => m.AssignedTo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Title, "عنوان", htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "مثلاً: پیاده‌سازی API احراز هویت" })
+                            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Description, "توضیحات", htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4, placeholder = "جزییات، پذیرش معیارها، لینک‌ها و..." })
+                            @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    @* TaskCode را حذف کردیم؛ در DB خودکار ساخته می‌شود *@
+
+                    <div class="form-group">
+                        <label class="control-label col-md-2">زمان مجاز (HH:mm)</label>
+                        <div class="col-md-10">
+                            <div class="input-group" style="direction:ltr; text-align:left;">
+                                <span class="input-group-addon">⏱️</span>
+                                <input type="text"
+                                       name="TimeLimitText"
+                                       class="form-control"
+                                       dir="ltr"
+                                       inputmode="numeric"
+                                       placeholder="مثلاً 02:30"
+                                       pattern="^([01]\d|2[0-3]):[0-5]\d$"
+                                       title="فرمت معتبر: HH:mm مثل 02:30" />
+                            </div>
+                            <div class="help">فرمت 24ساعته؛ مثال: 00:45 ، 02:30 ، 12:00 ، 23:59</div>
+                            @Html.ValidationMessage("TimeLimitText", "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10 tm-actions">
+                            <button type="submit" class="btn btn-success">ثبت تسک</button>
+                            @Html.ActionLink("بازگشت به لیست", "Index", null, new { @class = "btn btn-default" })
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+(function () {
+  function loadMembers(projectId, selectedVal) {
+    var $ddl = $("#AssignedTo");
+    $ddl.prop("disabled", true)
+        .empty()
+        .append($("<option/>").val("").text("-- انتخاب کاربر --"));
+    if (!projectId) { return; }
+
+    $.getJSON('@Url.Action("MembersOfProject", "Tasks", new { area = "TechnicalManager" })',
+              { projectId: projectId })
+     .done(function (res) {
+        if (res && res.ok && res.users) {
+          $.each(res.users, function (i, u) {
+            $ddl.append($("<option/>").val(u.UserId).text(u.FullName));
+          });
+          if (selectedVal) $ddl.val(selectedVal);
+        }
+     })
+     .always(function () { $ddl.prop("disabled", false); });
+  }
+
+  $("#ProjectId").on("change", function () {
+    loadMembers($(this).val(), null);
+  });
+
+  var initialProject = $("#ProjectId").val();
+  var selectedAssigned = '@(Model != null ? Model.AssignedTo.ToString() : "")';
+  if (initialProject) {
+    loadMembers(initialProject, selectedAssigned);
+  }
+})();
+    </script>
+}

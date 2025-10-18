@@ -1,0 +1,75 @@
+﻿@model TaskManagement.Data.SubTasks
+
+@{
+    ViewBag.Title = "ویرایش زیرتسک";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+}
+
+<style>
+    .card-elev {
+        border: 1px solid #e9ecef;
+        border-radius: .75rem;
+        overflow: hidden;
+    }
+
+        .card-elev .card-header {
+            background: #f7f9fc;
+        }
+
+    .form-control {
+        border-radius: .5rem;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg,#16a34a,#15803d);
+        border: 0;
+    }
+
+    .btn-secondary {
+        background: #f1f3f5;
+        border-color: #e9ecef;
+        color: #212529;
+    }
+</style>
+
+<div class="card card-elev">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">✏ ویرایش زیرتسک</h3>
+        @Html.ActionLink("بازگشت", "Index", "SubTasks", new { area = "Admin", taskId = Model.TaskId }, new { @class = "btn btn-sm btn-secondary" })
+    </div>
+
+    <div class="card-body">
+        @using (Html.BeginForm()){<!-- پست به همین اکشن Edit (POST) -->
+        {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+        @Html.HiddenFor(m => m.TaskId)
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+        <div class="form-group mb-3">
+            @Html.LabelFor(m => m.Title, "عنوان زیرتسک", new { @class = "control-label" })
+            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "عنوان زیرتسک را وارد کنید", required = "required" })
+            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group mb-3">
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.IsCompleted, new { @class = "form-check-input", id = "isCompletedCheck" })
+                <label class="form-check-label" for="isCompletedCheck">انجام شده؟</label>
+            </div>
+            @Html.ValidationMessageFor(m => m.IsCompleted, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+            <input type="submit" value="💾 ذخیره" class="btn btn-success ml-2" />
+            @Html.ActionLink("↩ بازگشت", "Index", "SubTasks", new { area = "Admin", taskId = Model.TaskId }, new { @class = "btn btn-secondary" })
+        </div>
+        }}
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

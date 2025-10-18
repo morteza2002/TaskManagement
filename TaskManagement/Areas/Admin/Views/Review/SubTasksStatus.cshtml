@@ -1,0 +1,57 @@
+﻿@model IEnumerable<TaskManagement.Areas.Admin.Controllers.TaskSubSummaryVM>
+@using System.Linq
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; // اگر برای Area Admin لایه اختصاصی داری، مسیرش را بگذار
+    var project = ViewBag.Project as TaskManagement.Data.Projects;
+}
+
+<h2>گزارش زیرتسک‌ها – پروژه: @project?.Name</h2>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>تسک</th>
+            <th>مسئول</th>
+            <th class="text-center">پیشرفت</th>
+            <th class="text-center">کامل/کل</th>
+            <th class="text-center">باقیمانده</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var x in Model)
+        {
+            <tr>
+                <td>@x.TaskTitle</td>
+                <td>@x.AssignedUsername</td>
+                <td class="text-center" style="width:220px">
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar"
+                             style="width:@($"{x.Percent}%")"
+                             aria-valuenow="@x.Percent" aria-valuemin="0" aria-valuemax="100">
+                            @x.Percent%
+                        </div>
+                    </div>
+                </td>
+                <td class="text-center">@x.Done / @x.Total</td>
+                <td class="text-center">@x.Remaining</td>
+                <td>
+                    @if (x.Remaining > 0)
+                    {
+                        <span class="badge bg-warning">نیاز به پیگیری</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">کامل</span>
+                    }
+
+                    <a class="btn btn-sm btn-outline-primary ms-2"
+                       href="@Url.Action("SubTasks", "MyWork", new { area = "User", taskId = x.TaskId })">
+                        دیدن جزئیات
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,290 @@
+﻿@using TaskManagement.Reports
+@model ProjectReportDto
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    int totalTasks = Model?.Tasks?.Count ?? 0;
+    int totalMembers = Model?.Members?.Count ?? 0;
+    double totalHours = Model?.Tasks?.Sum(t => (t.TimeLogs?.Sum(tl => tl.Hours) ?? 0)) ?? 0;
+
+    string FaDT(System.DateTime? dt, string fmt = "yyyy/MM/dd HH:mm") => dt.HasValue ? dt.Value.ToString(fmt) : "—";
+    string FaD(System.DateTime? dt) => FaDT(dt, "yyyy/MM/dd");
+    string FaT(System.DateTime? dt) => FaDT(dt, "HH:mm");
+
+    string StatusBadge(string s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return "badge badge-secondary";
+        var k = s.Trim().ToLowerInvariant();
+        if (k.Contains("done") || k.Contains("complete")) return "badge badge-success";
+        if (k.Contains("progress") || k.Contains("doing")) return "badge badge-primary";
+        if (k.Contains("pend") || k.Contains("review")) return "badge badge-warning";
+        if (k.Contains("block") || k.Contains("cancel")) return "badge badge-danger";
+        return "badge badge-secondary";
+    }
+}
+
+<style>
+    .report-wrap {
+        direction: rtl;
+        text-align: right
+    }
+
+    .report-header {
+        background: linear-gradient(135deg,#f8fafc,#eef2ff);
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 16px 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 6px 18px rgba(15,23,42,.06)
+    }
+
+    .report-title {
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -.2px
+    }
+
+    .muted {
+        color: #64748b
+    }
+
+    /* chips */
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 999px;
+        padding: .25rem .6rem;
+        font-size: .87rem;
+        color: #334155
+    }
+
+    /* section card */
+    .section-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 6px 14px rgba(15,23,42,.05);
+        padding: 12px;
+        margin: 10px 0
+    }
+
+        .section-card h4 {
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin: 0 0 8px;
+            color: #0f172a
+        }
+
+    /* tables */
+    .table-clean {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0
+    }
+
+        .table-clean th, .table-clean td {
+            padding: 8px 10px;
+            border-top: 1px solid #eef2f7
+        }
+
+        .table-clean thead th {
+            background: #f8fafc;
+            border-top: none;
+            font-weight: 700;
+            color: #334155
+        }
+
+    /* task card */
+    .task-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 12px;
+        margin: 12px 0;
+        background: #fff
+    }
+
+    .task-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .task-code {
+        font-weight: 800;
+        color: #1e293b
+    }
+
+    .task-meta {
+        color: #64748b;
+        font-size: .92rem
+    }
+
+    .subtasks {
+        margin: 6px 0 0 0;
+        padding: 0 18px
+    }
+
+        .subtasks li {
+            margin: 2px 0
+        }
+
+    /* print */
+    @@media print {
+        .no-print {
+            display: none !important
+        }
+
+        .report-header, .section-card, .task-card {
+            box-shadow: none;
+            border-color: #ddd
+        }
+
+        body {
+            background: #fff
+        }
+    }
+</style>
+
+<div class="report-wrap">
+
+    <!-- نوار بالای صفحه -->
+    <div class="no-print mb-2">
+        @Html.ActionLink("بازگشت", "Index", "Projects", new { area = "Admin" }, new { @class = "btn btn-secondary btn-sm mr-1" })
+        @*@Html.ActionLink("PDF", "ProjectPdf", new { id = Model.ProjectId }, new { @class = "btn btn-danger btn-sm mr-1" })*@
+        <button class="btn btn-outline-dark btn-sm" onclick="window.print()">چاپ</button>
+    </div>
+
+    <!-- هدر گزارش -->
+    <div class="report-header">
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="report-title m-0">
+                📌 گزارش پروژه: @Model.ProjectTitle
+                @if (!string.IsNullOrWhiteSpace(Model.ProjectCode) && Model.ProjectCode != "-")
+                {<span class="muted">(@Model.ProjectCode)</span>}
+            </h2>
+            <div class="text-left muted" style="min-width:220px">
+                <div>مدیر فنی: <strong>@(Model.TechnicalManagerName ?? "—")</strong></div>
+                <div>تاریخ ثبت: @FaDT(Model.StartDate)</div>
+            </div>
+        </div>
+
+        <!-- چیپ‌های آماری -->
+        <div class="chips">
+            <span class="chip">🧩 تعداد تسک: <strong>@totalTasks</strong></span>
+            <span class="chip">👥 اعضا: <strong>@totalMembers</strong></span>
+            <span class="chip">⏱️ مجموع ساعات: <strong>@totalHours.ToString("0.##")</strong></span>
+        </div>
+    </div>
+
+    <!-- اعضا -->
+    <div class="section-card">
+        <h4>👥 اعضا</h4>
+        @if (Model.Members == null || !Model.Members.Any())
+        {
+            <div class="muted">عضوی ثبت نشده.</div>
+        }
+        else
+        {
+            <table class="table-clean">
+                <thead><tr><th>نام</th><th>نقش</th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model.Members)
+                    {
+                        <tr><td>@m.FullName</td><td>@m.RoleName</td></tr>
+}
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <!-- تسک‌ها -->
+    <div class="section-card">
+        <h4>✅ تسک‌ها</h4>
+
+        @if (Model.Tasks == null || !Model.Tasks.Any())
+        {
+            <div class="muted">تسکی ثبت نشده.</div>
+        }
+        else
+        {
+            foreach (var t in Model.Tasks)
+            {
+                var hours = t.TimeLogs?.Sum(x => x.Hours) ?? 0;
+                <div class="task-card">
+                    <div class="task-head">
+                        <div>
+                            <span class="task-code">@t.TaskCode</span>
+                            <span class="ml-1">@t.Title</span>
+                        </div>
+                        <span class="@StatusBadge(t.Status)">@t.Status</span>
+                    </div>
+
+                    <div class="task-meta mt-1">
+                        مسئول: <strong>@(t.AssigneeName ?? "—")</strong>
+                        <span class="mx-2">•</span>
+                        مجموع ساعات: <strong>@hours.ToString("0.##")</strong>
+                    </div>
+
+                    <!-- زیرتسک‌ها -->
+                    <div class="mt-2">
+                        <div class="font-weight-bold">زیرتسک‌ها</div>
+                        @if (t.SubTasks == null || !t.SubTasks.Any())
+                        {<div class="muted">ندارد</div> }
+                        else
+                        {
+                            <ul class="subtasks">
+                                @foreach (var st in t.SubTasks)
+                                {
+                                    <li>@st.Title @(st.IsDone ? "✔️" : "⏳")</li>
+}
+                            </ul>
+                        }
+                    </div>
+
+                    <!-- تایم‌لاگ‌ها (بدون ستون پایان) -->
+                    <div class="mt-2">
+                        <div class="font-weight-bold">تایم‌لاگ‌ها</div>
+                        @if (t.TimeLogs == null || !t.TimeLogs.Any())
+                        {
+                            <div class="muted">ثبت نشده</div>
+                        }
+                        else
+                        {
+                            <table class="table-clean mt-1">
+                                <thead>
+                                    <tr>
+                                        <th>کاربر</th>
+                                        <th>تاریخ</th>
+                                        <th>شروع</th>
+                                        <th>ساعت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var tl in t.TimeLogs)
+                                    {
+                                        <tr>
+                                            <td>@tl.UserName</td>
+                                            <td>@FaD(tl.LogDate)</td>
+                                            <td>@FaT(tl.StartTime)</td>
+                                            <td>@(tl.Hours.ToString("0.##"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,144 @@
+﻿@model TaskManagement.Data.Tasks
+
+@{
+    ViewBag.Title = "جزئیات تسک";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+}
+
+<style>
+    .card-elev {
+        border: 1px solid #e9ecef;
+        border-radius: .75rem;
+        overflow: hidden;
+    }
+
+        .card-elev .card-header {
+            background: #f7f9fc;
+        }
+
+    .btn-primary {
+        background: linear-gradient(135deg,#2563eb,#4f46e5);
+        border: 0;
+    }
+
+    .btn-secondary {
+        background: #f1f3f5;
+        border-color: #e9ecef;
+        color: #212529;
+    }
+
+    /* شبکه‌ی ساده برای مشخصات */
+    .def-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        row-gap: .5rem;
+        column-gap: 1rem;
+    }
+
+        .def-grid dt {
+            margin: 0;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .def-grid dd {
+            margin: 0;
+        }
+
+    /* چیپ‌های خوانا */
+    .chip {
+        display: inline-block;
+        padding: .3rem .6rem;
+        border-radius: 999px;
+        font-weight: 700;
+        line-height: 1;
+        border: 1px solid transparent;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    .chip-code {
+        background: #eef2ff;
+        color: #3730a3;
+        border-color: #c7d2fe;
+    }
+
+    .chip-time {
+        background: #ecfeff;
+        color: #0f766e;
+        border-color: #a5f3fc;
+    }
+
+    /* وضعیت */
+    .badge-status {
+        padding: .4rem .6rem;
+        border-radius: .6rem;
+        font-weight: 700;
+    }
+
+    .badge-open {
+        background: #e7f5ff;
+        color: #1c7ed6;
+    }
+
+    .badge-progress {
+        background: #fff4e6;
+        color: #d9480f;
+    }
+
+    .badge-review {
+        background: #fff9db;
+        color: #e67700;
+    }
+
+    .badge-done {
+        background: #e6fcf5;
+        color: #099268;
+    }
+</style>
+
+@{
+    // کلاس وضعیت برای بدج
+    var s = (Model.Status ?? "").Trim();
+    var statusClass = "badge-open";
+    if (s == "درحال انجام") { statusClass = "badge-progress"; }
+    else if (s == "در انتظار تایید") { statusClass = "badge-review"; }
+    else if (s == "بسته" || s == "Done") { statusClass = "badge-done"; }
+}
+
+<div class="card card-elev">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">جزئیات تسک</h3>
+        <div>
+            @Html.ActionLink("بازگشت به لیست", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-sm btn-secondary" })
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="mb-3">
+            <span class="h5 d-inline-block mb-0">@Model.Title</span>
+            <span class="ml-2 chip chip-code">@Model.TaskCode</span>
+            <span class="ml-1 chip chip-time">@Model.TimeLimitHours.ToString(@"hh\:mm")</span>
+            <span class="ml-2 badge-status @statusClass">@Model.Status</span>
+        </div>
+
+        <dl class="def-grid">
+            <dt>توضیحات</dt>
+            <dd>@(String.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd>
+
+            <dt>تاریخ ایجاد</dt>
+            <dd>@Model.CreatedDate.ToString("yyyy/MM/dd")</dd>
+
+            <dt>پروژه</dt>
+            <dd>@(Model.Projects?.Name ?? "-")</dd>
+
+            <dt>کاربر ثبت‌کننده</dt>
+            <dd>@(Model.Users?.FullName ?? "-")</dd>
+        </dl>
+
+        <div class="mt-4 d-flex">
+            @Html.ActionLink("ویرایش", "Edit", "Tasks", new { area = "Admin", id = Model.Id }, new { @class = "btn btn-primary ml-2" })
+            @Html.ActionLink("بازگشت به لیست", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+</div>

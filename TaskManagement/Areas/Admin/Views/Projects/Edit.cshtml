@@ -1,0 +1,113 @@
+﻿@model TaskManagement.Data.Projects
+
+@{
+    ViewBag.Title = "ویرایش پروژه";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header pt-2 pb-0">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+        <h1 class="h4 mb-0">ویرایش پروژه</h1>
+        <ol class="breadcrumb float-sm-left mb-0">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Dashboard", new { area = "Admin" })">خانه</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Projects", new { area = "Admin" })">پروژه‌ها</a>
+            </li>
+            <li class="breadcrumb-item active">ویرایش</li>
+        </ol>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-edit ml-1"></i> فرم ویرایش پروژه
+                </h3>
+                <a href="@Url.Action("Index","Projects", new { area = "Admin" })" class="btn btn-light btn-sm">
+                    بازگشت به لیست
+                </a>
+            </div>
+
+            @using (Html.BeginForm("Edit", "Projects", new { area = "Admin" }, FormMethod.Post, new { @class = "p-0" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Id)
+
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                    <div class="form-row">
+                        <!-- Name -->
+                        <div class="form-group col-12 col-md-6">
+                            @Html.LabelFor(m => m.Name, "نام پروژه", htmlAttributes: new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "نام پروژه" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- (اختیاری) نمایش مدیر پروژه فقط-خواندنی -->
+                        <div class="form-group col-12 col-md-6">
+                            <label class="control-label d-block">مدیر پروژه</label>
+                            <input class="form-control" value="@(Model?.CreatedByUser?.Username ?? "—")" readonly />
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Description, "توضیحات", new { @class = "control-label" })
+                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4, placeholder = "توضیحات پروژه" })
+                        @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Members (اعضا) -->
+                    <div class="form-group">
+                        <label class="control-label d-block">اعضای پروژه</label>
+
+                        @{
+                            // Controller باید ViewBag.Users = new MultiSelectList(users, "Id", "Username", selectedIds) ست کرده باشد
+                            var users = (MultiSelectList)ViewBag.Users;
+                            var items = users?.Select(u => new SelectListItem { Value = u.Value, Text = u.Text, Selected = u.Selected })
+                                      ?? Enumerable.Empty<SelectListItem>();
+                        }
+
+                        <div class="row">
+                            @foreach (var u in items)
+                            {
+                                <div class="col-12 col-md-4 col-lg-3">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input type="checkbox"
+                                               class="custom-control-input"
+                                               id="user_@u.Value"
+                                               name="SelectedUserIds"
+                                               value="@u.Value"
+                                               @(u.Selected ? "checked" : "") />
+                                        <label class="custom-control-label" for="user_@u.Value">@u.Text</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <small class="text-muted">برای حذف عضو، تیک را بردارید؛ برای افزودن، تیک بزنید.</small>
+                    </div>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="@Url.Action("Index","Projects", new { area = "Admin" })" class="btn btn-outline-secondary">
+                        انصراف
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        ذخیره تغییرات
+                    </button>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>
+
+@section Scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

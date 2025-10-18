@@ -1,0 +1,96 @@
+﻿@model TaskManagement.Data.Tasks
+
+@{
+    ViewBag.Title = "حذف تسک";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+}
+
+<style>
+    .card-elev {
+        border: 1px solid #e9ecef;
+        border-radius: .75rem;
+        overflow: hidden;
+    }
+
+        .card-elev .card-header {
+            background: #fff5f5;
+            color: #c92a2a;
+        }
+
+    .def-grid {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        row-gap: .5rem;
+        column-gap: 1rem;
+    }
+
+        .def-grid dt {
+            margin: 0;
+            color: #6c757d;
+            font-weight: 600;
+        }
+
+        .def-grid dd {
+            margin: 0;
+        }
+
+    .btn-danger {
+        background: linear-gradient(135deg,#e03131,#c92a2a);
+        border: 0;
+    }
+
+    .btn-secondary {
+        background: #f1f3f5;
+        border-color: #e9ecef;
+        color: #212529;
+    }
+</style>
+
+<div class="card card-elev">
+    <div class="card-header">
+        <h3 class="card-title mb-0">⚠️ حذف تسک</h3>
+    </div>
+    <div class="card-body">
+        <p class="text-danger font-weight-bold mb-4">
+            آیا مطمئن هستید که می‌خواهید این تسک را حذف کنید؟
+        </p>
+
+        <dl class="def-grid mb-4">
+            <dt>عنوان</dt>
+            <dd>@Html.DisplayFor(m => m.Title)</dd>
+
+            <dt>توضیحات</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd>
+
+            <dt>کد تسک</dt>
+            <dd>@Html.DisplayFor(m => m.TaskCode)</dd>
+
+            <dt>سقف زمان</dt>
+            <dd>@Model.TimeLimitHours.ToString(@"hh\:mm")</dd>
+
+            <dt>وضعیت</dt>
+            <dd>@Html.DisplayFor(m => m.Status)</dd>
+
+            <dt>تاریخ ایجاد</dt>
+            <dd>@Model.CreatedDate.ToString("yyyy/MM/dd")</dd>
+
+            <dt>پروژه</dt>
+            <dd>@(Model.Projects?.Name ?? "-")</dd>
+
+            <dt>کاربر ثبت‌کننده</dt>
+            <dd>@(Model.Users?.FullName ?? "-")</dd>
+        </dl>
+
+        @using (Html.BeginForm("Delete", "Tasks", FormMethod.Post, new { area = "Admin" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Id)
+
+            <div class="d-flex justify-content-end">
+                <input type="submit" value="بله، حذف شود" class="btn btn-danger ml-2" />
+                @Html.ActionLink("انصراف", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-secondary" })
+            </div>
+        }
+    </div>
+</div>

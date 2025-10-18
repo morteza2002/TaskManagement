@@ -1,0 +1,354 @@
+﻿@{
+    ViewBag.Title = "خانه";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .home-wrap {
+        --bg: #f8fafc;
+        --card: #fff;
+        --muted: #475569;
+        --title: #0f172a;
+        --brand: #2563eb;
+        --brand-2: #5b8dff;
+        --ring: #e5e7eb;
+        --shadow: 0 10px 24px rgba(15,23,42,.06);
+    }
+
+    .home-hero {
+        background: radial-gradient(1200px 400px at 70% -10%, rgba(37,99,235,.1), transparent 70%), linear-gradient(135deg, #ffffff, #f3f6ff);
+        border-radius: 20px;
+        padding: 56px 22px;
+        text-align: center;
+        border: 1px solid var(--ring);
+        box-shadow: var(--shadow);
+    }
+
+        .home-hero h1 {
+            font-size: 2.15rem;
+            font-weight: 800;
+            color: var(--title);
+            margin: 0 0 10px;
+            letter-spacing: -.3px;
+        }
+
+        .home-hero p {
+            color: var(--muted);
+            font-size: 1.08rem;
+            margin: 0 0 20px;
+        }
+
+    .hero-badges {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 14px
+    }
+
+    .badge-soft {
+        background: #eef2ff;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        padding: .25rem .6rem;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: .85rem
+    }
+
+    .hero-cta .btn {
+        padding: .8rem 1.6rem;
+        border-radius: 10px;
+        font-weight: 700
+    }
+
+    .hero-cta .btn-light {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #0f172a
+    }
+
+    .hero-cta .btn-primary {
+        background: linear-gradient(135deg,var(--brand),var(--brand-2));
+        border: none
+    }
+
+    .section {
+        margin: 46px 0;
+    }
+
+    /* --- Feature grid --- */
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+        gap: 18px;
+    }
+
+    .feature-card {
+        background: var(--card);
+        border: 1px solid var(--ring);
+        border-radius: 14px;
+        padding: 20px;
+        text-align: right;
+        box-shadow: 0 6px 16px rgba(15,23,42,.04);
+        transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(15,23,42,.10);
+            border-color: #dbeafe
+        }
+
+    .feature-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg,#dbeafe,#eef2ff);
+        color: #1e3a8a;
+        font-size: 1.2rem
+    }
+
+    .feature-card h3 {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #1e293b;
+        margin-bottom: 6px
+    }
+
+    .feature-card p {
+        color: #475569;
+        font-size: .95rem;
+        margin: 0
+    }
+
+    /* --- Mini stats (اختیاری) --- */
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+        gap: 14px;
+        margin-top: 22px
+    }
+
+    .stat {
+        background: var(--card);
+        border: 1px solid var(--ring);
+        border-radius: 14px;
+        padding: 16px;
+        text-align: center;
+        box-shadow: 0 6px 16px rgba(15,23,42,.04)
+    }
+
+        .stat .num {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #111827
+        }
+
+        .stat .lbl {
+            color: #64748b;
+            font-size: .9rem
+        }
+
+    /* --- About / Clients --- */
+    .about {
+        background: var(--card);
+        border: 1px solid var(--ring);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+        color: #334155;
+        line-height: 1.9;
+        text-align: justify
+    }
+
+    .clients {
+        text-align: center
+    }
+
+    .client-logos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        margin-top: 12px
+    }
+
+        .client-logos div {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 18px;
+            color: #475569;
+            font-weight: 700
+        }
+
+    /* --- CTA --- */
+    .cta {
+        background: linear-gradient(135deg,var(--brand),var(--brand-2));
+        border-radius: 16px;
+        color: #fff;
+        padding: 34px 20px;
+        text-align: center;
+        box-shadow: 0 16px 36px rgba(37,99,235,.25)
+    }
+
+        .cta h2 {
+            font-weight: 800;
+            margin-bottom: 8px
+        }
+
+        .cta p {
+            opacity: .95;
+            margin-bottom: 14px
+        }
+
+        .cta .btn {
+            font-weight: 700;
+            padding: .8rem 1.6rem;
+            border-radius: 10px
+        }
+
+    /* container */
+    .container-narrow {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 0 16px
+    }
+</style>
+
+<div class="home-wrap">
+    <div class="container-narrow section">
+        <div class="home-hero">
+            <div class="hero-badges">
+                <span class="badge-soft">مدیریت پروژه و تسک</span>
+                <span class="badge-soft">گزارش‌گیری هوشمند</span>
+                <span class="badge-soft">ثبت زمان و بازده</span>
+            </div>
+            <h1>👋 به سامانه مدیریت تسک «بامداد عصر پردازش» خوش آمدید</h1>
+            <p>یک فضای یکپارچه برای مدیریت پروژه‌ها، ردیابی زمان، همکاری تیمی و گزارش‌های دقیق؛ زیبا، سریع و ساده.</p>
+            <div class="hero-cta mt-2">
+                @Html.ActionLink("ورود به حساب", "Login", "Account", new { area = "" }, new { @class = "btn btn-primary btn-lg mr-2" })
+                @Html.ActionLink("معرفی امکانات", "About", "Home", new { area = "" }, new { @class = "btn btn-light btn-lg" })
+
+            </div>
+
+            <div class="stats" id="mini-stats">
+                <div class="stat"><div class="num" data-to="128">0</div><div class="lbl">پروژه ثبت‌شده</div></div>
+                <div class="stat"><div class="num" data-to="964">0</div><div class="lbl">تسک مدیریت‌شده</div></div>
+                <div class="stat"><div class="num" data-to="42">0</div><div class="lbl">کاربر فعال</div></div>
+                <div class="stat"><div class="num" data-to="3812">0</div><div class="lbl">ساعت ثبت‌شده</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-narrow section">
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
+                <h3>⏳ مدیریت زمان</h3>
+                <p>ثبت تایم‌لاگ، محاسبه خودکار ساعات و هشدار دیرکرد.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-diagram-project"></i></div>
+                <h3>📂 مدیریت پروژه</h3>
+                <p>ساخت پروژه، زیرتسک و وابستگی‌ها با اولویت‌بندی منعطف.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-people-group"></i></div>
+                <h3>👥 همکاری تیمی</h3>
+                <p>کار به افراد، بحث روی تسک و تاریخچه تغییرات.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>📊 گزارش‌گیری پیشرفته</h3>
+                <p>گزارش HTML/PDF پروژه، تسک‌ها، زیرتسک‌ها و تایم‌لاگ‌ها.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>🔒 امنیت داده‌ها</h3>
+                <p>ورود امن، نقش‌ها و سطح دسترسی به‌صورت ریز‌دانه.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <h3>⚡ سرعت و کارایی</h3>
+                <p>رابط سریع، واکنش‌گرا و بهینه برای تیم‌های بزرگ.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
+                <h3>🔔 اعلان‌ها</h3>
+                <p>نوتیفیکیشن تغییر وضعیت، یادآور ددلاین و رویدادهای مهم.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-table-columns"></i></div>
+                <h3>🗂️ برد کانبان</h3>
+                <p>نمای کانبان برای مدیریت جریان کار و جا‌به‌جایی سریع کارت‌ها.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-narrow section">
+        <div class="about">
+            <h2 class="h5 mb-2" style="font-weight:800;color:#0f172a">درباره بامداد عصر پردازش</h2>
+            <p>
+                با تکیه بر تجربه سازمانی و فناوری‌های به‌روز، هدف ما افزایش بهره‌وری
+                تیم‌ها و ساده‌سازی مدیریت پروژه‌هاست؛ یک پلتفرم یکپارچه برای برنامه‌ریزی،
+                اجرا و پایش.
+            </p>
+        </div>
+    </div>
+
+    <div class="container-narrow section">
+        <div class="clients">
+            <h2 class="h5" style="font-weight:800;color:#0f172a">مشتریان ما</h2>
+            <div class="client-logos">
+                <div>🏢 بانک ملی</div>
+                <div>🏛 وزارت آموزش</div>
+                <div>🏬 شاپرک</div>
+                <div>🏫 دانشگاه تهران</div>
+                <div>🏢 شرکت مثال</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-narrow section">
+        <div class="cta">
+            <h2>شروع کنید 🚀</h2>
+            <p>هم‌اکنون وارد حساب کاربری شوید و تسک‌ها را با نظم و سرعت مدیریت کنید.</p>
+            @Html.ActionLink("ورود به حساب کاربری", "Login", "Account", new { area = "" }, new { @class = "btn btn-light btn-lg" })
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+(function(){
+  var box = document.getElementById('mini-stats');
+  if(!box) return;
+  var started = false;
+  function run(){
+    if(started) return; started = true;
+    box.querySelectorAll('.num').forEach(function(el){
+      var to = parseInt(el.getAttribute('data-to')||'0',10), cur = 0, step = Math.ceil(to/40);
+      var tick = setInterval(function(){
+        cur += step; if(cur >= to){ cur = to; clearInterval(tick); }
+        el.textContent = cur.toLocaleString('fa-IR');
+      }, 25);
+    });
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){ if(e[0].isIntersecting) run(); }).observe(box);
+  } else { run(); }
+})();
+    </script>
+}

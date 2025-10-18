@@ -1,0 +1,189 @@
+﻿@model IEnumerable<TaskManagement.Data.Tasks>
+
+@{
+    ViewBag.Title = "مدیریت تسک‌ها";
+    Layout = "~/Areas/TechnicalManager/Views/Shared/_Layout.cshtml";
+}
+
+@functions{
+    // --- Utilities: نسخه سازگار با C#6 / MVC5 ---
+
+    // حذف فاصله‌ها و نیم‌فاصله‌ها و کوچکنویسی
+    string Norm(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "-";
+        return s.Replace(" ", "").Replace("‌", "").ToLowerInvariant();
+    }
+
+    // نگاشت وضعیت دیتابیس -> (کلاس بج، متن فارسی)
+    Tuple<string, string> MapStatusFa(string statusRaw)
+    {
+        var s = Norm(statusRaw);
+
+        if (s == "open" || s == "باز")
+            return Tuple.Create("warning", "باز");
+
+        if (s == "inprogress" || s == "درحالانجام")
+            return Tuple.Create("info", "در حال انجام");
+
+        if (s == "pendingreview" || s == "درانتظارتایید" || s == "درانتظارتأیید")
+            return Tuple.Create("primary", "در انتظار تأیید مدیر");
+
+        if (s == "done" || s == "انجامشد" || s == "کامل" || s == "انجام‌شده")
+            return Tuple.Create("success", "انجام شد");
+
+        return Tuple.Create("secondary", "نامشخص");
+    }
+
+    bool IsPendingReview(string statusRaw)
+    {
+        var s = Norm(statusRaw);
+        return (s == "pendingreview" || s == "درانتظارتایید" || s == "درانتظارتأیید");
+    }
+
+    // نمایش hh:mm برای انواع مختلف ورودی
+    string TimeLimitCell(object timeLimitHours)
+    {
+        if (timeLimitHours == null) return "-";
+
+        // اگر TimeSpan یا TimeSpan? آمده باشد
+        if (timeLimitHours is TimeSpan)
+        {
+            var ts = (TimeSpan)timeLimitHours;
+            return ts.ToString(@"hh\:mm");
+        }
+
+        // اگر nullable داخل dynamic/EF بوده، معمولاً boxing به TimeSpan انجام می‌شود.
+        // اگر رشته باشد (مثل "00:30" یا "0:30:00")
+        var s = timeLimitHours as string;
+        if (!string.IsNullOrEmpty(s))
+        {
+            TimeSpan parsed;
+            if (TimeSpan.TryParse(s, out parsed))
+                return parsed.ToString(@"hh\:mm");
+        }
+
+        // اگر عددِ دقیقه ارسال شده باشد
+        if (timeLimitHours is int)
+        {
+            var ts = TimeSpan.FromMinutes((int)timeLimitHours);
+            return ts.ToString(@"hh\:mm");
+        }
+        if (timeLimitHours is long)
+        {
+            var ts = TimeSpan.FromMinutes((long)timeLimitHours);
+            return ts.ToString(@"hh\:mm");
+        }
+
+        return "-";
+    }
+}
+
+<style>
+    .tm-rtl {
+        direction: rtl;
+        text-align: right
+    }
+
+        .tm-rtl .table th, .tm-rtl .table td {
+            text-align: right
+        }
+
+    .tm-actions a {
+        margin-inline-start: .4rem;
+        margin-bottom: .25rem
+    }
+
+    .table {
+        table-layout: fixed;
+        width: 100%
+    }
+
+        .table td, .table th {
+            vertical-align: middle
+        }
+
+    thead.table-light th {
+        background: #f7f9fc
+    }
+</style>
+
+<div class="tm-rtl">
+    <h2 class="mb-3">📌 لیست تسک‌های پروژه‌های من</h2>
+
+    <p>
+        @Html.ActionLink("➕ تسک جدید", "Create", "Tasks",
+            new { area = "TechnicalManager" },
+            new { @class = "btn btn-success mb-3" })
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">موردی یافت نشد.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>عنوان</th>
+                        <th>توضیحات</th>
+                        <th>کد تسک</th>
+                        <th>زمان مجاز</th>
+                        <th>تاریخ ایجاد</th>
+                        <th>پروژه</th>
+                        <th>مسئول</th>
+                        <th>وضعیت</th>
+                        <th style="width:280px">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var badgeInfo = MapStatusFa(item.Status);   // (کلاس، متن فارسی)
+                        var badgeClass = badgeInfo.Item1;
+                        var badgeTextFa = badgeInfo.Item2;
+
+                        <tr>
+                            <td>@item.Title</td>
+                            <td>@item.Description</td>
+                            <td>@item.TaskCode</td>
+                            <td>@TimeLimitCell(item.TimeLimitHours)</td>
+                            <td>@item.CreatedDate.ToString("yyyy/MM/dd HH:mm")</td>
+                            <td>@(item.Projects?.Name ?? "-")</td>
+                            <td>@(item.Users?.FullName ?? "-")</td>
+                            <td>
+                                <!-- همیشه فقط یک بج فارسی -->
+                                <span class="badge  bg-@badgeClass" title="@item.Status">@badgeTextFa</span>
+                            </td>
+                            <td class="tm-actions">
+                                @Html.ActionLink(
+                                    "📂 زیرتسک‌ها",
+                                    "Index", "SubTasks",
+                                    new { taskId = item.Id, area = "Admin" },
+                                    new { @class = "btn btn-outline-info btn-sm" }
+                                )
+                                @Html.ActionLink(
+                                    "✏ ویرایش",
+                                    "Edit", "Tasks",
+                                    new { id = item.Id, area = "TechnicalManager" },
+                                    new { @class = "btn btn-outline-warning btn-sm" }
+                                )
+                                @if (IsPendingReview(item.Status))
+                                {
+                                    @Html.ActionLink(
+                                        "✔ بررسی",
+                                        "Review", "Tasks",
+                                        new { id = item.Id, area = "TechnicalManager" },
+                                        new { @class = "btn btn-primary btn-sm" }
+                                    )
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

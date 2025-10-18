@@ -1,0 +1,110 @@
+﻿@using System.Linq
+@model System.Collections.Generic.IEnumerable<TaskManagement.Data.SubTasks>
+@{
+    ViewBag.Title = "زیرتسک‌ها";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    var task = ViewBag.Task as TaskManagement.Data.Tasks;
+}
+
+
+<style>
+    .card-elev {
+        border: 1px solid #e9ecef;
+        border-radius: .75rem;
+        overflow: hidden;
+    }
+
+        .card-elev .card-header {
+            background: #f7f9fc;
+        }
+
+    .badge-soft {
+        padding: .35rem .55rem;
+        border-radius: .6rem;
+        font-weight: 700;
+    }
+
+    .badge-done {
+        background: #e6fcf5;
+        color: #099268;
+    }
+
+    .badge-pending {
+        background: #fff4e6;
+        color: #d9480f;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg,#2563eb,#4f46e5);
+        border: 0;
+    }
+
+    .btn-secondary {
+        background: #f1f3f5;
+        border-color: #e9ecef;
+        color: #212529;
+    }
+
+    .table td, .table th {
+        vertical-align: middle !important;
+    }
+</style>
+
+@if (task == null)
+{
+    <div class="alert alert-danger">اطلاعات تسک یافت نشد.</div>
+}
+else
+{
+    <div class="card card-elev">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">زیرتسک‌های «@task.Title»</h3>
+            <div>
+                @Html.ActionLink("افزودن زیرتسک", "Create", "SubTasks", new { area = "Admin", taskId = task.Id }, new { @class = "btn btn-sm btn-primary" })
+                @Html.ActionLink("بازگشت به تسک‌ها", "Index", "Tasks", new { area = "Admin" }, new { @class = "btn btn-sm btn-secondary ml-1" })
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            @if (!Model?.Any() ?? true)
+            {
+                <div class="p-4 text-muted">هیچ زیرتسکی برای این تسک ثبت نشده است.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>عنوان زیرتسک</th>
+                                <th style="width:160px">وضعیت</th>
+                                <th style="width:220px" class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Title</td>
+                                    <td>
+                                        @if (item.IsCompleted)
+                                        {<span class="badge-soft badge-done">انجام شده</span> }
+                                        else
+                                        { <span class="badge-soft badge-pending">در حال انجام</span>}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            @Html.ActionLink("ویرایش", "Edit", "SubTasks", new { area = "Admin", id = item.Id }, new { @class = "btn btn-sm btn-outline-secondary" })
+                                            @Html.ActionLink("حذف", "Delete", "SubTasks", new { area = "Admin", id = item.Id }, new { @class = "btn btn-sm btn-outline-danger ml-1" })
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}

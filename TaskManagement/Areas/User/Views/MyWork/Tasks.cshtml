@@ -1,0 +1,188 @@
+﻿@model IEnumerable<TaskManagement.Data.Tasks>
+
+@{
+    ViewBag.Title = "تسک‌های پروژه";
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+
+    // به‌جای آبجکت پروکسی EF، فقط نام/آی‌دی پروژه را می‌گیریم
+    var projectName = ViewBag.ProjectName as string ?? "—";
+    int projectId = ViewBag.ProjectId is int pid ? pid : 0;
+    bool onlyMine = (ViewBag.OnlyMine as bool?) ?? false;
+
+    Func<string, string> badgeClass = s =>
+    {
+        var v = (s ?? "").Trim().ToLower();
+        if (v == "open" || v == "باز") return "warning";
+        if (v == "inprogress" || v == "در حال انجام") return "info";
+        if (v == "pendingreview" || v == "در انتظار تایید") return "primary";
+        if (v == "done" || v == "انجام شد" || v == "کامل") return "success";
+        return "secondary";
+    };
+    Func<TimeSpan, string> fmtTime = ts => ts == TimeSpan.Zero ? "—" : ts.ToString(@"hh\:mm");
+    Func<string, string> trimStr = s => string.IsNullOrWhiteSpace(s) ? "—" : (s.Length > 80 ? s.Substring(0, 80) + "…" : s);
+}
+
+<style>
+    .tm-rtl {
+        direction: rtl;
+        text-align: right
+    }
+
+    .tm-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        margin-bottom: 20px
+    }
+
+    .tm-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+    .tm-body {
+        padding: 18px 20px
+    }
+
+    .tm-subtitle {
+        color: #6c757d;
+        font-size: .9rem
+    }
+
+    .tm-table thead th {
+        background: #f8f9fa;
+        font-weight: 600
+    }
+
+    .tm-table td, .tm-table th {
+        vertical-align: middle !important
+    }
+
+    .tm-actions .btn {
+        margin-inline-start: .35rem;
+        margin-bottom: .35rem
+    }
+
+    .ms-1 {
+        margin-inline-start: .35rem
+    }
+
+    .ms-2 {
+        margin-inline-start: .6rem
+    }
+
+    @@media (max-width:768px) {
+        .hide-sm {
+            display: none
+        }
+
+        .tm-header h4 {
+            font-size: 1rem
+        }
+
+        .tm-subtitle {
+            display: block;
+            margin-top: .25rem
+        }
+    }
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <div>
+                <h4 class="m-0">📌 تسک‌های پروژه @(projectName)</h4>
+                @if (onlyMine)
+                {<span class="tm-subtitle">(فقط تسک‌های من)</span>}
+            </div>
+            <div>
+                @* نمونه‌ی سوییچ فقط من/همه (در صورت نیاز):
+                    @Html.ActionLink(onlyMine ? "نمایش همهٔ تسک‌ها" : "فقط تسک‌های من",
+                        "Tasks","MyWork",
+                        new { area="User", projectId = projectId, onlyMine = !onlyMine },
+                        new { @class="btn btn-outline-secondary btn-sm" })
+                *@
+            </div>
+        </div>
+
+        <div class="tm-body">
+            @if (TempData["Warning"] != null)
+            {<div class="alert alert-warning">@TempData["Warning"]</div>}
+            @if (TempData["Success"] != null)
+            {<div class="alert alert-success">@TempData["Success"]</div>}
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">تسکی برای نمایش وجود ندارد.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover tm-table">
+                        <thead>
+                            <tr>
+                                <th>عنوان</th>
+                                <th class="hide-sm">توضیحات</th>
+                                <th>کد</th>
+                                <th>مهلت</th>
+                                <th class="hide-sm">تاریخ ایجاد</th>
+                                <th>مسئول</th>
+                                <th>وضعیت</th>
+                                <th style="width:280px">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var b = badgeClass(item.Status);
+                                <tr>
+                                    <td>@item.Title</td>
+                                    <td class="hide-sm">@trimStr(item.Description)</td>
+                                    <td>@item.TaskCode</td>
+                                    <td>@fmtTime(item.TimeLimitHours)</td>
+                                    <td class="hide-sm">@item.CreatedDate.ToString("yyyy/MM/dd HH:mm")</td>
+                                    <td>@(item.Users?.FullName ?? "—")</td>
+                                    <td><span class="badge bg-@b">@((item.Status ?? "—"))</span></td>
+                                    <td class="tm-actions">
+                                        @Html.ActionLink("📂 زیرتسک‌ها", "SubTasks", "MyWork",
+                                            new { area = "User", taskId = item.Id },
+                                            new { @class = "btn btn-info btn-sm" })
+
+                                        @Html.ActionLink("⏱ تایم‌لاگ‌ها", "TimeLogs", "MyWork",
+                                            new { area = "User", taskId = item.Id },
+                                            new { @class = "btn btn-secondary btn-sm" })
+
+                                        @if (Session["UserId"] != null
+                                            && item.AssignedTo == (int)Session["UserId"]
+                                            && !string.Equals(item.Status, "PendingReview", StringComparison.OrdinalIgnoreCase)
+                                            && !string.Equals(item.Status, "Done", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            using (Html.BeginForm("MarkTaskDone", "MyWork", FormMethod.Post, new { area = "User", @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("taskId", item.Id)
+                                                <button type="submit" class="btn btn-success btn-sm"
+                                                        title="بعد از کامل شدن همهٔ زیرتسک‌ها، برای تأیید مدیر ارسال می‌شود">
+                                                    📤 درخواست تأیید
+                                                </button>
+                                            }
+                                        }
+
+                                        @if (string.Equals(item.Status, "PendingReview", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="badge bg-primary ms-2">در انتظار تأیید مدیر</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+﻿@model IEnumerable<TaskManagement.Data.TimeLogs>
+
+@{
+    ViewBag.Title = "⏱ تایم‌لاگ‌های من";
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+
+    string FormatDate(DateTime? dt) => dt.HasValue && dt.Value.Year >= 1900 ? dt.Value.ToString("yyyy/MM/dd HH:mm") : "—";
+
+    var taskTitle = ViewBag.TaskTitle as string ?? "—";
+    var projectName = ViewBag.ProjectName as string ?? "—";
+    var projectId = ViewBag.ProjectId is int pid ? pid : 0;
+
+    var activeLog = Model.FirstOrDefault(l => !l.EndTime.HasValue);
+    var totalHours = TimeSpan.FromHours(Model.Sum(x => x.WorkedHours));
+}
+
+<style>
+    /* ... همان استایل قبلی‌ات ... */
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <div>
+                <h4 class="m-0">⏱ تایم‌لاگ‌های من</h4>
+                <small class="text-muted">تسک: @taskTitle | پروژه: @projectName</small>
+            </div>
+            <div>
+                @Html.ActionLink("↩ بازگشت به تسک‌ها", "Tasks", "MyWork",
+                  new { area = "User", projectId = projectId },
+                  new { @class = "btn btn-outline-secondary btn-sm" })
+            </div>
+        </div>
+
+        <div class="tm-body">
+            <div class="mb-3">
+                @if (activeLog == null)
+                {
+                    using (Html.BeginForm("Start", "MyWork", new { area = "User", taskId = ViewBag.TaskId ?? 0 }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success">▶️ شروع تایم‌لاگ</button>
+                    }
+                }
+                else
+                {
+                    using (Html.BeginForm("Stop", "MyWork", new { area = "User", id = activeLog.Id }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger">⏹ توقف تایم‌لاگ</button>
+                    }
+                }
+            </div>
+
+            @if (TempData["Success"] != null)
+            {<div class="alert alert-success">@TempData["Success"]</div>}
+            @if (TempData["Warning"] != null)
+            {<div class="alert alert-warning">@TempData["Warning"]</div>}
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover tm-table">
+                    <thead>
+                        <tr>
+                            <th>شروع</th>
+                            <th>پایان</th>
+                            <th>مدت زمان</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.OrderByDescending(l => l.StartTime))
+                        {
+                            <tr>
+                                <td>@FormatDate(log.StartTime)</td>
+                                <td>
+                                    @if (log.EndTime.HasValue)
+                                    {
+                                        @FormatDate(log.EndTime)
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">⏳ در حال انجام</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(log.EndTime.HasValue
+                      ? TimeSpan.FromHours(log.WorkedHours).ToString(@"hh\:mm\:ss")
+                      : "—")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-box">
+                <h5>📊 خلاصه عملکرد</h5>
+                <p>🔹 تعداد تایم‌لاگ‌ها: <strong>@Model.Count()</strong></p>
+                <p>🔹 مجموع ساعات: <strong>@totalHours.ToString(@"hh\:mm\:ss")</strong></p>
+            </div>
+        </div>
+    </div>
+</div>

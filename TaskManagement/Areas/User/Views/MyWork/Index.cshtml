@@ -1,0 +1,134 @@
+﻿@model IEnumerable<TaskManagement.Data.Projects>
+
+@{
+    ViewBag.Title = "پروژه‌های من";
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* راست‌چین کلی */
+    .tm-rtl {
+        direction: rtl;
+        text-align: right;
+    }
+
+    /* کارت پروژه‌ها */
+    .tm-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .tm-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .tm-card .tm-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(90deg, #0d6efd33, #0d6efd11);
+        }
+
+            .tm-card .tm-header h4 {
+                margin: 0;
+                font-weight: 700;
+                color: #0d6efd;
+                font-size: 1.1rem;
+            }
+
+        .tm-card .tm-body {
+            padding: 18px 20px;
+        }
+
+    /* جدول */
+    .tm-table thead th {
+        background-color: #f5f5f5;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .tm-table tbody tr:hover {
+        background-color: #f0f8ff;
+    }
+
+    .tm-table td, .tm-table th {
+        vertical-align: middle !important;
+        font-size: 0.95rem;
+        color: #333;
+    }
+
+    /* دکمه‌ها */
+    .tm-actions .btn {
+        margin-inline-start: 0.3rem;
+        font-size: 0.85rem;
+        transition: transform 0.2s;
+    }
+
+        .tm-actions .btn:hover {
+            transform: translateY(-2px);
+        }
+
+    /* پیام اطلاع‌رسانی */
+    .alert-info {
+        font-size: 0.95rem;
+        border-radius: 8px;
+        background-color: #e7f3fe;
+        color: #0c5460;
+        border-color: #b8daff;
+    }
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <h4>📂 لیست پروژه‌های من</h4>
+        </div>
+        <div class="tm-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">شما در هیچ پروژه‌ای عضو نیستید.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover tm-table">
+                        <thead>
+                            <tr>
+                                <th>نام پروژه</th>
+                                <th>توضیحات</th>
+                                <th>تاریخ ایجاد</th>
+                                <th>مدیر پروژه</th>
+                                <th style="width:160px">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Name</td>
+                                    <td>@item.Description</td>
+                                    <td>@item.CreatedAt.ToString("yyyy/MM/dd")</td>
+                                    <td>@item.CreatedByUser.FullName</td>
+                                    <td class="tm-actions">
+                                        @Html.ActionLink("📌 مشاهده تسک‌ها",
+                                                         "Tasks",
+                                                         "MyWork",
+                                                         new { area = "User", projectId = item.Id },
+                                                         new { @class = "btn btn-primary btn-sm" })
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

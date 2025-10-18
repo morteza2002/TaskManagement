@@ -1,0 +1,211 @@
+﻿@model IEnumerable<TaskManagement.Areas.User.Controllers.MyWorkController.MyTaskVM>
+@{
+    ViewBag.Title = "تسک‌های من";
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+
+    var projectId = ViewBag.ProjectId as int?;
+    var status = ViewBag.Status as string;
+    var projects = ViewBag.Projects as SelectList;
+
+    Func<string, string> badgeClass = s =>
+    {
+        var v = (s ?? "").Trim().ToLower();
+        if (v == "open" || v == "باز") return "badge-warning";
+        if (v == "inprogress" || v == "درحال انجام" || v == "در حال انجام") return "badge-info";
+        if (v == "pendingreview" || v == "در انتظار تایید") return "badge-primary";
+        if (v == "done" || v == "بسته" || v == "کامل") return "badge-success";
+        return "badge-secondary";
+    };
+
+    int total = Model?.Count() ?? 0;
+    int done = Model?.Count(x => (x.Status ?? "").Trim().ToLower() == "done") ?? 0;
+    int pending = Model?.Count(x => (x.Status ?? "").Trim().ToLower() == "pendingreview") ?? 0;
+}
+
+<style>
+/* راست‌چین کلی */
+.tm-rtl{direction:rtl;text-align:right;font-family:Vazirmatn, IRANSans, Tahoma,sans-serif}
+
+/* کارت اصلی */
+.tm-card{
+    background:#fff;
+    border-radius:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+    overflow:hidden;
+    transition: transform .3s, box-shadow .3s;
+}
+.tm-card:hover{
+    transform: translateY(-4px);
+    box-shadow:0 12px 40px rgba(0,0,0,.12);
+}
+
+/* هدر کارت */
+.tm-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 25px;
+    border-bottom:1px solid #e2e8f0;
+    background:linear-gradient(90deg,#0d6efd22,#0d6efd11);
+    border-bottom-left-radius:16px;
+    border-bottom-right-radius:16px;
+}
+.tm-title{margin:0;font-weight:900;color:#0d6efd;font-size:1.2rem}
+.tm-sub{color:#475569;font-size:.95rem}
+
+/* فیلترها */
+.tm-filters{gap:12px}
+.tm-filters .form-control{min-width:220px}
+.tm-filters button{transition: all .2s}
+.tm-filters button:hover{transform: translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+
+/* چیپ‌های بالای جدول */
+.tm-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    border-radius:14px;
+    padding:6px 14px;
+    font-weight:600;
+    background:#f0f4ff;
+    color:#1e3a8a;
+    box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+.tm-chip .num{font-weight:700;color:#0d6efd}
+
+/* جدول */
+.tm-table thead th{
+    background:#f8fafc;
+    font-weight:700;
+    color:#1e293b;
+}
+.tm-table tbody tr{
+    transition: all .2s;
+}
+.tm-table tbody tr:hover{
+    background:#f0f9ff;
+}
+.tm-table td, .tm-table th{vertical-align:middle!important;font-size:.95rem;color:#344054}
+.table-success td{background:#d1fae5!important}
+
+/* زیرتسک */
+.progress{height:10px;border-radius:8px;background:#e5e7eb}
+.progress-bar{background:#0d6efd}
+
+/* دکمه‌ها */
+.tm-actions .btn{
+    margin-inline-start:.35rem;
+    margin-bottom:.35rem;
+    font-size:.85rem;
+    border-radius:8px;
+    transition: all .2s;
+}
+.tm-actions .btn:hover{
+    transform: translateY(-2px);
+    box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+
+/* ریسپانسیو */
+
+@@media(max-width:768px){
+    .tm-header{flex-direction:column;align-items:stretch;gap:12px}
+    .tm-filters{flex-direction:column}
+    .tm-filters .form-control{min-width:unset;width:100%}
+}
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card mb-4">
+        <div class="tm-header">
+            <div>
+                <h4 class="tm-title">🗂 تسک‌های من</h4>
+                <div class="tm-sub">لیست تمام تسک‌هایی که به شما Assign شده‌اند (با فیلتر پروژه/وضعیت)</div>
+            </div>
+
+            <div class="d-flex tm-filters">
+                @using (Html.BeginForm("AllTasks", "MyWork", FormMethod.Get, new { area = "User", @class = "form-inline d-flex tm-filters" }))
+                {
+                    @Html.DropDownList("projectId", projects, "همهٔ پروژه‌ها", new { @class = "form-control" })
+                    <select name="status" class="form-control">
+                        <option value="">همهٔ وضعیت‌ها</option>
+                        <option value="Open" @(status == "Open" ? "selected" : "")>Open</option>
+                        <option value="InProgress" @(status == "InProgress" ? "selected" : "")>InProgress</option>
+                        <option value="PendingReview" @(status == "PendingReview" ? "selected" : "")>PendingReview</option>
+                        <option value="Done" @(status == "Done" ? "selected" : "")>Done</option>
+                    </select>
+                    <button class="btn btn-primary">فیلتر</button>
+                }
+            </div>
+        </div>
+
+        <div class="px-3 py-2">
+            <div class="d-flex flex-wrap" style="gap:10px">
+                <span class="tm-chip">همه <span class="num">@total</span></span>
+                <span class="tm-chip">در انتظار تأیید <span class="num">@pending</span></span>
+                <span class="tm-chip">انجام‌شده <span class="num">@done</span></span>
+            </div>
+        </div>
+
+        <div class="p-3">
+            @if (!(Model?.Any() ?? false))
+            {
+                <div class="alert alert-info mb-0 text-center">تسکی یافت نشد.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered tm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="minw-160">پروژه</th>
+                                <th class="w-110">کد</th>
+                                <th>عنوان</th>
+                                <th style="width:180px">زیرتسک</th>
+                                <th style="width:110px">ساعت کار</th>
+                                <th style="width:130px">وضعیت</th>
+                                <th style="width:240px">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model)
+                            {
+                                var subTotal = t.SubTotal;
+                                var subDone = t.SubDone;
+                                var pct = subTotal == 0 ? 100 : (int)Math.Round(100.0 * subDone / Math.Max(1, subTotal));
+                                var bClass = badgeClass(t.Status);
+                                <tr class="@( (t.Status??"").Trim().ToLower()=="done" ? "table-success" : "" )">
+                                    <td>@t.ProjectName</td>
+                                    <td>@t.TaskCode</td>
+                                    <td>@t.Title</td>
+
+                                    <td>
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span>@subDone / @subTotal</span>
+                                            <span>%@pct</span>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar" role="progressbar" style="width:@($"{pct}%")"></div>
+                                        </div>
+                                    </td>
+
+                                    <td>@t.TotalHours.ToString("0.##")</td>
+                                    <td><span class="badge @bClass">@t.Status</span></td>
+
+                                    <td class="tm-actions text-nowrap">
+                                        @Html.ActionLink("زیرتسک‌ها", "SubTasks", "MyWork",
+                                            new { area = "User", taskId = t.TaskId },
+                                            new { @class = "btn btn-info btn-sm" })
+
+                                        @Html.ActionLink("تایم‌لاگ‌ها", "TimeLogs", "MyWork",
+                                            new { area = "User", taskId = t.TaskId },
+                                            new { @class = "btn btn-secondary btn-sm" })
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

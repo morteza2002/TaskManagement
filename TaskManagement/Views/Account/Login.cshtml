@@ -1,0 +1,128 @@
+﻿@{
+    ViewBag.Title = "ورود";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .login-rtl {
+        direction: rtl;
+        text-align: center; /* کل فرم وسط */
+    }
+
+    .login-wrap {
+        min-height: 72vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(145deg,#eef2ff,#fff);
+        padding: 20px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.08);
+        padding: 26px 28px;
+    }
+
+        .login-card h3 {
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .login-card .subtle {
+            color: #6b7280;
+            font-size: .9rem;
+            margin-bottom: 16px;
+        }
+
+    .vsum {
+        border: 1px solid #fecaca;
+        background: #fff5f5;
+        color: #b91c1c;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 14px;
+        text-align: right;
+    }
+
+    .form-group {
+        text-align: right;
+        margin-bottom: 14px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+    .form-control {
+        width: 100%;
+        height: 44px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding: 0 12px;
+        font-size: .95rem;
+    }
+
+    .row-mini {
+        text-align: right;
+        margin: 6px 0 14px 0;
+        font-size: .9rem;
+        color: #4b5563;
+    }
+
+    .btn-wide {
+        width: 100%;
+        padding: .7rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        background: linear-gradient(135deg,#2563eb,#5b8dff);
+        border: none;
+        color: #fff;
+        box-shadow: 0 6px 15px rgba(37,99,235,.3);
+        transition: .2s;
+    }
+
+        .btn-wide:hover {
+            filter: brightness(.95);
+        }
+</style>
+
+<div class="login-rtl login-wrap">
+    <div class="login-card">
+        <h3>🔐 ورود به سیستم</h3>
+        <div class="subtle">برای ادامه، نام کاربری و رمز عبور را وارد کنید.</div>
+
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            if (!ViewData.ModelState.IsValid)
+            {
+                @Html.ValidationSummary(false, "", new { @class = "vsum" })
+            }
+
+            <div class="form-group">
+                <label for="Username">نام کاربری</label>
+                <input id="Username" name="Username" type="text" class="form-control ms-5" required
+                       autocomplete="username" value="@(Request["Username"])" />
+            </div>
+
+            <div class="form-group">
+                <label for="Password">رمز عبور</label>
+                <input id="Password" name="Password" type="password" class="form-control ms-5" required
+                       autocomplete="current-password" placeholder="••••••••" />
+            </div>
+
+      
+
+            <button type="submit" class="btn-wide">ورود</button>
+        }
+    </div>
+</div>

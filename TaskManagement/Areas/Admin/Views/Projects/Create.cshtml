@@ -1,0 +1,120 @@
+﻿@model TaskManagement.Data.Projects
+
+@{
+    ViewBag.Title = "ایجاد پروژه جدید";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml"; // لایه ناحیه ادمین
+}
+
+<section class="content-header pt-2 pb-0">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+        <h1 class="h4 mb-0">ایجاد پروژه جدید</h1>
+        <ol class="breadcrumb float-sm-left mb-0">
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Dashboard", new { area = "Admin" })">خانه</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="@Url.Action("Index","Projects", new { area = "Admin" })">پروژه‌ها</a>
+            </li>
+            <li class="breadcrumb-item active">ایجاد</li>
+        </ol>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-plus ml-1"></i> فرم ایجاد پروژه
+                </h3>
+                <a href="@Url.Action("Index","Projects", new { area = "Admin" })" class="btn btn-light btn-sm">
+                    بازگشت به لیست
+                </a>
+            </div>
+
+            @using (Html.BeginForm("Create", "Projects", new { area = "Admin" }, FormMethod.Post, new { @class = "p-0" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                    <div class="form-row">
+                        <!-- Name -->
+                        <div class="form-group col-12 col-md-6">
+                            @Html.LabelFor(m => m.Name, "نام پروژه", htmlAttributes: new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "مثلاً: سایت فروشگاهی" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- CreatedBy (مدیر پروژه) -->
+                        <div class="form-group col-12 col-md-6">
+                            @Html.LabelFor(m => m.CreatedBy, "مدیر پروژه", htmlAttributes: new { @class = "control-label" })
+                            @Html.DropDownListFor(m => m.CreatedBy,
+                                (SelectList)ViewBag.CreatedBy,
+                                "-- انتخاب مدیر --",
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.CreatedBy, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Description, "توضیحات", htmlAttributes: new { @class = "control-label" })
+                        @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4, placeholder = "توضیحاتی درباره پروژه..." })
+                        @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Members (اعضا) - چک‌باکس -->
+                    <div class="form-group">
+                        <label class="control-label d-block">اعضای پروژه</label>
+
+                        @{
+                            var users = (IEnumerable<SelectListItem>)ViewBag.Users ?? Enumerable.Empty<SelectListItem>();
+                        }
+
+                        <div class="row">
+                            @foreach (var u in users)
+                            {
+                                <div class="col-12 col-md-4 col-lg-3">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input type="checkbox"
+                                               class="custom-control-input"
+                                               id="user_@u.Value"
+                                               name="SelectedUserIds"
+                                               value="@u.Value"
+                                               @(u.Selected ? "checked" : "") />
+                                        <label class="custom-control-label" for="user_@u.Value">@u.Text</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @* اگر می‌خواهی تاریخ ایجاد را کاربر وارد کند، این بخش را از حالت کامنت خارج کن.
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.CreatedAt, "تاریخ ایجاد", new { @class = "control-label" })
+                            @Html.TextBoxFor(m => m.CreatedAt, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                            @Html.ValidationMessageFor(m => m.CreatedAt, "", new { @class = "text-danger" })
+                        </div>
+                    *@
+                </div>
+
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="@Url.Action("Index","Projects", new { area = "Admin" })" class="btn btn-outline-secondary">
+                        انصراف
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        ذخیره پروژه
+                    </button>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>
+
+@section Scripts{
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "داشبورد مدیریت";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<style>
+.dashboard-title {
+    font-size: 4rem !important; /* اندازه خیلی بزرگ */
+    font-weight: 900; /* ضخیم و برجسته */
+    color: #2c3e50; /* رنگ رسمی تیره */
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1); /* سایه ملایم برای برجسته بودن */
+}
+
+@@media (max-width: 576px) {
+    .dashboard-title {
+        font-size: 3rem; /* اندازه کوچک‌تر در موبایل */
+    }
+}
+</style>
+
+<section class="content-header my-5">
+    <div class="container-fluid text-center">
+        <h1 class="dashboard-title" >
+            پنل ادمین
+        </h1>
+    </div>
+</section>
+
+
+
+
+<section class="content">
+    <div class="container-fluid">
+
+        <!-- کارت‌های آماری -->
+        <div class="row justify-content-center g-3">
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="small-box text-white" style="background: linear-gradient(135deg,#f39c12,#f1c40f);">
+                    <div class="inner">
+                        <h3>@(ViewBag.ProjectsCount ?? 0)</h3>
+                        <p>پروژه‌ها</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-briefcase"></i></div>
+                    <a href="@Url.Action("Index","Projects", new { area="Admin"})" class="small-box-footer text-white">
+                        مدیریت پروژه‌ها <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="small-box text-white" style="background: linear-gradient(135deg,#007bff,#00c0ef);">
+                    <div class="inner">
+                        <h3>@(ViewBag.UsersCount ?? 0)</h3>
+                        <p>کاربران</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-users"></i></div>
+                    <a href="@Url.Action("Index","Users", new { area="Admin"})" class="small-box-footer text-white">
+                        مدیریت کاربران <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- میانبرهای مدیریتی -->
+        <div class="row">
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-info text-white">
+                        <h3 class="card-title mb-0"><i class="fas fa-bolt ml-1"></i> میانبرهای مدیریتی</h3>
+                    </div>
+                    <div class="row p-3">
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Create","Projects", new { area="Admin"})" class="btn btn-outline-primary w-100 py-3">
+                                <i class="fas fa-plus fa-2x mb-2"></i><br />ایجاد پروژه
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Index","Users", new { area="Admin"})" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-user-cog fa-2x mb-2"></i><br />کاربران
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Index","Projects", new { area="Admin"})" class="btn btn-outline-warning w-100 py-3">
+                                <i class="fas fa-briefcase fa-2x mb-2"></i><br />پروژه‌ها
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- آمار سریع -->
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title mb-0"><i class="fas fa-chart-pie ml-1"></i> آمار سریع</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="h2 mb-1 text-primary">@((int)(ViewBag.OpenTasks ?? 0))</div>
+                                <div class="text-muted">تسک‌های باز/در جریان</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="h2 mb-1 text-success">@((int)(ViewBag.DoneTasks ?? 0))</div>
+                                <div class="text-muted">تسک‌های انجام‌شده</div>
+                            </div>
+                        </div>
+                        <hr />
+                        <small class="text-muted">
+                            آخرین بروزرسانی: @DateTime.Now.ToString("yyyy/MM/dd HH:mm")
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نمودار: تعداد پروژه‌های هر مدیر فنی -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-warning">
+                        <h3 class="card-title"><i class="fas fa-chart-bar ml-1"></i> تعداد پروژه‌های هر مدیر فنی</h3>
+                    </div>
+                    <div class="card-body" style="height: 420px;">
+                        <canvas id="tmProjectsChart"></canvas>
+                        <div id="chartFallback" class="text-muted mt-3" style="display:none">
+                            داده‌ای برای نمایش وجود ندارد.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section scripts{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script>
+    (function () {
+        var labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartLabels ?? new string[]{}));
+        var values = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartValues ?? new int[]{}));
+
+        var canvas = document.getElementById('tmProjectsChart');
+        var fb     = document.getElementById('chartFallback');
+
+        if (!labels || !labels.length) {
+            canvas.style.display = 'none';
+            fb.style.display = 'block';
+            return;
+        }
+
+        if (!values || values.length !== labels.length) {
+            var fixed = [];
+            for (var i = 0; i < labels.length; i++) fixed.push(values && values[i] != null ? values[i] : 0);
+            values = fixed;
+        }
+
+        var ctx = canvas.getContext('2d');
+        var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(54,162,235,0.8)');
+        gradient.addColorStop(1, 'rgba(54,162,235,0.2)');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'تعداد پروژه‌ها',
+                    data: values,
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(54,162,235,1)',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1200, easing: 'easeOutBounce' },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (ctx) => '📊 تعداد: ' + ctx.parsed.y } },
+                    datalabels: {
+                        color: '#000',
+                        anchor: 'end',
+                        align: 'top',
+                        font: { weight: 'bold' },
+                        formatter: (value) => value
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    })();
+    </script>
+}

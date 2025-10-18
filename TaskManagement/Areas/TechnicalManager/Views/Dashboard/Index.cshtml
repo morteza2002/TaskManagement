@@ -1,0 +1,195 @@
+﻿@{
+    ViewBag.Title = "داشبورد";
+    Layout = "~/Areas/TechnicalManager/Views/Shared/_Layout.cshtml";
+    var projectsCount = (ViewBag.ProjectCount as int?) ?? 0;
+    var tasksCount = (ViewBag.TaskCount as int?) ?? 0;
+    var openTasks = (ViewBag.OpenTasks as int?) ?? 0;
+    var doneTasks = (ViewBag.DoneTasks as int?) ?? 0;
+}
+
+<style>
+.dashboard-title {
+    font-size: 4rem !important;
+    font-weight: 900;
+    color: #2c3e50;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+@@media (max-width: 576px) {
+    .dashboard-title { font-size: 3rem; }
+}
+
+.small-box { border-radius:.9rem; box-shadow:0 10px 25px rgba(0,0,0,.06); overflow:hidden; transition: transform .12s ease; }
+.small-box:hover { transform: translateY(-2px); }
+.small-box .inner { padding:1.1rem 5rem 1.1rem 1.1rem; }
+.small-box .icon { right:1rem; left:auto; top:.7rem; font-size:3rem; opacity:.18; }
+.small-box h3 { font-weight:800; margin:0 0 .4rem; }
+.card { border-radius:.75rem; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+.card-header { background:#f7f9fc; }
+.kpi-number { font-size:2.1rem; font-weight:800; }
+.text-muted-sm { color:#6c757d; font-size:.9rem; }
+.section-gap { margin-bottom:1.25rem; }
+</style>
+
+<section class="content-header my-5">
+    <div class="container-fluid text-center">
+        <h1 class="dashboard-title">پنل مدیر فنی</h1>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <!-- کارت‌های KPI -->
+        <div class="row justify-content-center g-3">
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="small-box text-white" style="background: linear-gradient(135deg,#3b82f6,#6366f1);">
+                    <div class="inner"><h3>@projectsCount</h3><p>پروژه‌ها</p></div>
+                    <div class="icon"><i class="fas fa-briefcase"></i></div>
+                    <a href="@Url.Action("Index","Projects", new { area="TechnicalManager"})" class="small-box-footer text-white">
+                        مشاهده پروژه‌ها <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-5 col-lg-4">
+                <div class="small-box text-white" style="background: linear-gradient(135deg,#22c55e,#16a34a);">
+                    <div class="inner"><h3>@tasksCount</h3><p>تسک‌ها</p></div>
+                    <div class="icon"><i class="fas fa-tasks"></i></div>
+                    <a href="@Url.Action("Index","Tasks", new { area="TechnicalManager"})" class="small-box-footer text-white">
+                        مشاهده تسک‌ها <i class="fas fa-arrow-circle-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- میانبرها -->
+        <div class="row section-gap">
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-info text-white">
+                        <h3 class="card-title mb-0"><i class="fas fa-bolt ml-1"></i> میانبرهای من</h3>
+                    </div>
+                    <div class="row p-3">
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Index","Projects", new { area="TechnicalManager"})" class="btn btn-outline-warning w-100 py-3">
+                                <i class="fas fa-briefcase fa-2x mb-2"></i><br />پروژه‌ها
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Index","Tasks", new { area="TechnicalManager"})" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-tasks fa-2x mb-2"></i><br />تسک‌ها
+                            </a>
+                        </div>
+                        <div class="col-6 col-md-4 mb-3">
+                            <a href="@Url.Action("Create","Projects", new { area="TechnicalManager"})" class="btn btn-outline-primary w-100 py-3">
+                                <i class="fas fa-plus fa-2x mb-2"></i><br />ایجاد پروژه
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- آمار سریع -->
+            <div class="col-12 col-lg-6">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title mb-0"><i class="fas fa-chart-pie ml-1"></i> آمار سریع</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="h2 mb-1 text-primary">@openTasks</div>
+                                <div class="text-muted">تسک‌های باز/در جریان</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="h2 mb-1 text-success">@doneTasks</div>
+                                <div class="text-muted">تسک‌های انجام‌شده</div>
+                            </div>
+                        </div>
+                        <hr />
+                        <small class="text-muted">
+                            آخرین بروزرسانی: @DateTime.Now.ToString("yyyy/MM/dd HH:mm")
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نمودار -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-warning">
+                        <h3 class="card-title"><i class="fas fa-chart-bar ml-1"></i> پیشرفت تسک‌ها بر اساس اعضا</h3>
+                    </div>
+                    <div class="card-body" style="height:420px">
+                        <canvas id="tmUsersProgressChart"></canvas>
+                        <div id="chartFallback" class="text-muted mt-3" style="display:none">
+                            داده‌ای برای نمایش وجود ندارد.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section scripts{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script>
+    (function () {
+        var labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartLabels ?? new string[]{}));
+        var values = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartValues ?? new int[]{}));
+
+        var canvas = document.getElementById('tmUsersProgressChart');
+        var fb     = document.getElementById('chartFallback');
+
+        if (!labels || !labels.length) {
+            canvas.style.display = 'none';
+            fb.style.display = 'block';
+            return;
+        }
+
+        if (!values || values.length !== labels.length) {
+            var fixed = [];
+            for (var i = 0; i < labels.length; i++) fixed.push(values && values[i] != null ? values[i] : 0);
+            values = fixed;
+        }
+
+        var ctx = canvas.getContext('2d');
+        var gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(54,162,235,0.8)');
+        gradient.addColorStop(1, 'rgba(54,162,235,0.2)');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'درصد تکمیل',
+                    data: values,
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(54,162,235,1)',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1200, easing: 'easeOutBounce' },
+                scales: { y: { beginAtZero:true, max:100, ticks:{ callback: v => v + '%' } } },
+                plugins: {
+                    legend:{ display:false },
+                    tooltip:{ callbacks:{ label: ctx => ctx.parsed.y + '%' } },
+                    datalabels:{ color:'#000', anchor:'end', align:'top', font:{ weight:'bold' }, formatter:value=>value }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    })();
+    </script>
+}

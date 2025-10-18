@@ -1,0 +1,173 @@
+﻿@{
+    Layout = null;
+    var isAuth = User?.Identity?.IsAuthenticated ?? false;
+}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - سامانه</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <!-- فونت وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(180deg, #f9fafb, #ffffff);
+            font-family: "Vazirmatn", Tahoma, sans-serif; /* 👈 فونت اصلی */
+            font-optical-sizing: auto;
+            font-weight: 400; /* متن معمولی */
+            font-style: normal;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: "Vazirmatn", Tahoma, sans-serif;
+            font-weight: 700; /* تیترها بولد */
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            backdrop-filter: blur(6px);
+            background: #111827 !important; /* رنگ تیره */
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        }
+
+            .navbar .nav-link, .navbar-brand {
+                color: #e5e7eb !important;
+                transition: color .2s, transform .2s;
+            }
+
+                .navbar .nav-link:hover, .navbar-brand:hover {
+                    color: #60a5fa !important;
+                    transform: translateY(-2px);
+                }
+
+        /* ---------- Body ---------- */
+        .body-content {
+            padding: 30px 0;
+            min-height: 70vh;
+        }
+
+        /* ---------- Footer ---------- */
+        footer {
+            background: #111827;
+            color: #e5e7eb;
+            padding: 30px 0;
+            text-align: center;
+            font-size: .9rem;
+        }
+
+            footer .footer-top {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-around;
+                margin-bottom: 20px;
+            }
+
+            footer h5 {
+                margin-bottom: 12px;
+                color: #93c5fd;
+            }
+
+            footer a {
+                color: #e5e7eb;
+                text-decoration: none;
+                transition: color .2s;
+            }
+
+                footer a:hover {
+                    color: #60a5fa;
+                }
+    </style>
+</head>
+<body>
+    <!-- ---------- Navbar ---------- -->
+    <nav class="navbar navbar-expand-sm navbar-dark">
+        <div class="container">
+            @Html.ActionLink("سامانه", "Index", "Home", new { area = "" }, new { @class = "navbar-brand fw-bold" })
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        @Html.ActionLink("خانه", "Index", "Home", null, new { @class = "nav-link" })
+                    </li>
+
+                    @if (Session["UserId"] == null)
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("حساب کاربری", "Login", "Account", null, new { @class = "nav-link" })
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            @{
+                                var role = (TaskManagement.Data.Enums.UserRole)Session["Role"];
+                                string area = role == TaskManagement.Data.Enums.UserRole.Admin ? "Admin"
+                                             : role == TaskManagement.Data.Enums.UserRole.TechnicalManager ? "TechnicalManager"
+                                             : "User";
+                                string controller = role == TaskManagement.Data.Enums.UserRole.User ? "MyWork" : "Dashboard";
+                            }
+                            @Html.ActionLink("حساب کاربری", "Index", controller, new { area = area }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("خروج", "Logout", "Account", null, new { @class = "nav-link text-danger" })
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ---------- Body ---------- -->
+    <div class="container body-content">
+        @RenderBody()
+    </div>
+
+    <!-- ---------- Footer ---------- -->
+    <footer>
+        <div class="container">
+            <div class="footer-top">
+                <div>
+                    <h5>درباره ما</h5>
+                    <p>شرکت <strong>بامداد عصر پردازش</strong> با هدف توسعه نرم‌افزارهای سازمانی و افزایش بهره‌وری تیم‌ها فعالیت می‌کند.</p>
+                </div>
+                <div>
+                    <h5>لینک‌های مفید</h5>
+                    <ul class="list-unstyled">
+                        <li>@Html.ActionLink("خانه", "Index", "Home")</li>
+                        <li>@Html.ActionLink("حساب کاربری", "Login", "Account")</li>
+                        <li>@Html.ActionLink("تماس با ما", "Contact", "Home")</li>
+                    </ul>
+                </div>
+                <div>
+                    <h5>تماس با ما</h5>
+                    <p>📍 تهران، خیابان مثال، پلاک ۱۲۳</p>
+                    <p>☎ 021-12345678</p>
+                    <p>📧 info@bamdad.com</p>
+                </div>
+            </div>
+            <div>
+                ساخته توسط
+                <a href="https://github.com/morteza2002" target="_blank" rel="noopener">morteza2002</a>
+            </div>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @Scripts.Render("~/bundles/jqueryval")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

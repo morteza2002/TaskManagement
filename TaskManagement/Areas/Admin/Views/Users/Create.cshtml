@@ -1,0 +1,86 @@
+﻿@model TaskManagement.Data.Users
+@{
+    ViewBag.Title = "ایجاد کاربر";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header pt-2 pb-0">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+        <h1 class="h4 mb-0">ایجاد کاربر جدید</h1>
+        <ol class="breadcrumb float-sm-left mb-0">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index","Dashboard", new { area = "Admin" })">خانه</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index","Users", new { area = "Admin" })">کاربران</a></li>
+            <li class="breadcrumb-item active">ایجاد</li>
+        </ol>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0"><i class="fas fa-user-plus ml-1"></i> اطلاعات کاربر</h3>
+            </div>
+
+            @using (Html.BeginForm("Create", "Users", new { area = "Admin" }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.FullName)
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "نام و نام‌خانوادگی" })
+                        @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Username)
+                        @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "نام‌کاربری" })
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label("رمز عبور")
+                        @Html.PasswordFor(m => m.PasswordHash, new { @class = "form-control", placeholder = "رمز عبور", autocomplete = "new-password" })
+                        @Html.ValidationMessageFor(m => m.PasswordHash, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label("نقش")
+                        @* ViewBag.Roles باید در کنترلر با SelectList پر شده باشد *@
+                        @Html.DropDownListFor(
+                            m => m.RoleEnum,
+                            (SelectList)ViewBag.Roles,
+                            "انتخاب نقش",
+                            new { @class = "form-control" }
+                        )
+                        @Html.ValidationMessageFor(m => m.RoleEnum, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.JobTitle, "عنوان شغلی")
+                        @Html.TextBoxFor(m => m.JobTitle, new { @class = "form-control", placeholder = "مثلاً: برنامه‌نویس، مدیر پروژه و ..." })
+                        @Html.ValidationMessageFor(m => m.JobTitle, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between">
+                    <a class="btn btn-light" href="@Url.Action("Index","Users", new { area="Admin"})">
+                        بازگشت به لیست
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        ایجاد کاربر
+                    </button>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

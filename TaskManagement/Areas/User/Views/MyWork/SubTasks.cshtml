@@ -1,0 +1,151 @@
+﻿@using System.Linq
+@model IEnumerable<TaskManagement.Data.SubTasks>
+@{
+    ViewBag.Title = "زیرتسک‌ها";
+    Layout = "~/Areas/User/Views/Shared/_Layout.cshtml";
+
+    int taskId = ViewBag.TaskId is int tid ? tid : 0;
+    string taskTitle = ViewBag.TaskTitle as string ?? "—";
+    string project = ViewBag.ProjectName as string ?? "—";
+
+    var total = Model?.Count() ?? 0;
+    var done = Model?.Count(x => x.IsCompleted) ?? 0;
+    var remaining = total - done;
+    var percent = total == 0 ? 100 : (int)Math.Round((done * 100.0) / total);
+}
+
+<style>
+    .tm-rtl {
+        direction: rtl;
+        text-align: right;
+    }
+
+    .tm-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        margin-bottom: 20px;
+    }
+
+        .tm-card .tm-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tm-card .tm-body {
+            padding: 18px 20px;
+        }
+
+    .tm-table thead th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .tm-table td, .tm-table th {
+        vertical-align: middle !important;
+    }
+
+    .progress {
+        height: 18px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        line-height: 18px;
+        font-size: .85rem;
+    }
+
+    .tm-actions {
+        margin-top: 1rem;
+    }
+</style>
+
+<div class="tm-rtl">
+    <div class="tm-card">
+        <div class="tm-header">
+            <div>
+                <h4 class="m-0">📂 زیرتسک‌های تسک: @taskTitle</h4>
+                <small class="text-muted">پروژه: @project</small>
+            </div>
+        </div>
+
+        <div class="tm-body">
+            @if (TempData["Warning"] != null)
+            {<div class="alert alert-warning">@TempData["Warning"]</div>}
+            @if (TempData["Success"] != null)
+            {<div class="alert alert-success">@TempData["Success"]</div>}
+
+            <div class="mb-3">
+                <strong>پیشرفت:</strong> @done / @total (@percent%)
+                <div class="progress mt-1">
+                    <div class="progress-bar @(percent==100 ? "bg-success" : "bg-info")"
+                         role="progressbar"
+                         style="width:@($"{percent}%")"
+                         aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                        @percent%
+                    </div>
+                </div>
+
+                @if (total == 0)
+                {
+                    <div class="alert alert-info mt-2">ℹ️ هیچ زیرتسکی ثبت نشده است.</div>
+                }
+                else if (remaining > 0)
+                {
+                    <div class="alert alert-info mt-2">ℹ️ هنوز @remaining زیرتسک باقی مانده است.</div>
+                }
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover tm-table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">وضعیت</th>
+                            <th>عنوان زیرتسک</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center">
+                                    @using (Html.BeginForm("ToggleSubTask", "MyWork", FormMethod.Post, new { area = "User" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        @Html.Hidden("subTaskId", item.Id)
+                                        <input type="checkbox" onchange="this.form.submit()" @(item.IsCompleted ? "checked" : "") />
+                                    }
+                                </td>
+                                <td>
+                                    @item.Title
+                                    @if (item.IsCompleted)
+                                    {
+                                        <span class="badge bg-success ms-2">✔ انجام شد</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark ms-2">⏳ در حال انجام</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tm-actions">
+                @using (Html.BeginForm("MarkTaskDone", "MyWork", FormMethod.Post, new { area = "User" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("taskId", taskId)
+                    <button type="submit" class="btn btn-primary">✅ اتمام تسک</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

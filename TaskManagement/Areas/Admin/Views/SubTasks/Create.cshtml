@@ -1,0 +1,54 @@
+﻿@model TaskManagement.Data.SubTasks
+
+@{
+    ViewBag.Title = "ایجاد زیرتسک";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+
+    var taskTitle = (ViewBag.TaskTitle as string) ?? $"تسک شماره {(ViewBag.TaskId ?? "-")}";
+    // تشخیص Bootstrap: "ml-2" برای BS4 و "ms-2" برای BS5
+    var spaceClass = "ml-2"; // اگر BS5 داری، بگذار "ms-2"
+}
+
+<h2>➕ ایجاد زیرتسک برای: <span class="text-primary">@taskTitle</span></h2>
+<hr />
+
+@using (Html.BeginForm("Create", "SubTasks", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    @* اگر مدل از قبل TaskId دارد، همین HiddenFor کافیست؛
+        وگرنه خط زیر TaskId را از ViewBag می‌فرستد. *@
+    @Html.HiddenFor(m => m.TaskId)
+
+    if (Model == null || Model.TaskId == 0)
+    {
+        @Html.Hidden("TaskId", (int)ViewBag.TaskId)
+    }
+
+    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-2" })
+
+    <div class="form-group mb-3">
+        @Html.LabelFor(m => m.Title, "عنوان زیرتسک")
+        @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "عنوان زیرتسک را وارد کنید...", required = "required" })
+        @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group mb-3">
+        @Html.LabelFor(m => m.IsCompleted, "وضعیت")
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.IsCompleted, new { @class = "form-check-input", id = "IsCompleted" })
+            <label class="form-check-label" for="IsCompleted">انجام شده است؟</label>
+        </div>
+        @Html.ValidationMessageFor(m => m.IsCompleted, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-success">✔ ثبت زیرتسک</button>
+        @Html.ActionLink("↩ بازگشت", "Index", "SubTasks", new { taskId = ViewBag.TaskId }, new { @class = $"btn btn-secondary {spaceClass}" })
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
